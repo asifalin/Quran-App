@@ -1,11 +1,57 @@
 const AUDIO_CACHE_NAME = "quran-offline-audio-v1";
 const DATA_CACHE_NAME = "quran-offline-data-v1";
 
+const inFlightWarmUps = new Set<string>();
+const memoryAudioBlobMap = new Map<string, string>();
+const MEMORY_AUDIO_MAX = 40;
+
+function rememberAudioBlobUrl(url: string, blobUrl: string) {
+  if (memoryAudioBlobMap.has(url)) return;
+  if (memoryAudioBlobMap.size >= MEMORY_AUDIO_MAX) {
+    const oldestKey = memoryAudioBlobMap.keys().next().value;
+    if (oldestKey !== undefined) {
+      const oldUrl = memoryAudioBlobMap.get(oldestKey);
+      if (oldUrl) URL.revokeObjectURL(oldUrl);
+      memoryAudioBlobMap.delete(oldestKey);
+    }
+  }
+  memoryAudioBlobMap.set(url, blobUrl);
+}
+
+/**
+ * Synchronous, zero-latency audio source resolver for click handlers.
+ * Calling new Audio(getImmediateAudioSrc(url)).play() synchronously preserves
+ * mobile browser user-gesture activation and starts streaming immediately.
+ */
+export function getImmediateAudioSrc(url: string): string {
+  const mem = memoryAudioBlobMap.get(url);
+  if (mem) return mem;
+
+  // Hydrate memory map in background from CacheStorage if available (never blocks play)
+  if (typeof caches !== "undefined") {
+    caches
+      .open(AUDIO_CACHE_NAME)
+      .then((cache) => cache.match(url))
+      .then((res) => (res ? res.blob() : null))
+      .then((blob) => {
+        if (blob && blob.size > 0) {
+          rememberAudioBlobUrl(url, URL.createObjectURL(blob));
+        }
+      })
+      .catch(() => {});
+  }
+
+  const needsProxy = url.includes("r2.dev") || url.includes("duas.org");
+  if (needsProxy) {
+    return `/api/audio-proxy?url=${encodeURIComponent(url)}`;
+  }
+  return url;
+}
+
 async function fetchPlayableAudioResponse(url: string): Promise<Response | null> {
-  // Use direct CORS when supported (verses.quran.com), otherwise use same-origin proxy
   const needsProxy = url.includes("r2.dev") || url.includes("duas.org");
 
-  if (!needsProxy) {
+  if (!needsProxy && url.includes("verses.quran.com")) {
     try {
       const direct = await fetch(url, { mode: "cors" });
       if (direct.ok) return direct;
@@ -29,6 +75,8 @@ async function fetchPlayableAudioResponse(url: string): Promise<Response | null>
 export async function getCachedAudioObjectUrl(
   url: string
 ): Promise<string | null> {
+  const mem = memoryAudioBlobMap.get(url);
+  if (mem) return mem;
   if (typeof caches === "undefined") return null;
   try {
     const cache = await caches.open(AUDIO_CACHE_NAME);
@@ -36,50 +84,96 @@ export async function getCachedAudioObjectUrl(
     if (!match) return null;
     const blob = await match.blob();
     if (blob.size === 0) return null;
-    return URL.createObjectURL(blob);
+    const objUrl = URL.createObjectURL(blob);
+    rememberAudioBlobUrl(url, objUrl);
+    return objUrl;
   } catch {
     return null;
   }
 }
 
-export async function fetchAndCacheAudioObjectUrl(
-  url: string
-): Promise<{ src: string; revoke: boolean; fromCache: boolean }> {
-  // 1. Check CacheStorage first (works 100% offline)
-  const cachedUrl = await getCachedAudioObjectUrl(url);
-  if (cachedUrl) {
-    return { src: cachedUrl, revoke: true, fromCache: true };
+export function warmAudioCache(url: string): void {
+  if (
+    typeof caches === "undefined" ||
+    !navigator.onLine ||
+    inFlightWarmUps.has(url) ||
+    memoryAudioBlobMap.has(url)
+  ) {
+    return;
   }
-
-  // 2. If online, fetch full 200 response (via CORS or proxy) & store in CacheStorage
-  if (typeof caches !== "undefined" && navigator.onLine) {
+  inFlightWarmUps.add(url);
+  (async () => {
     try {
+      const cache = await caches.open(AUDIO_CACHE_NAME);
+      const existing = await cache.match(url);
+      if (existing) {
+        const blob = await existing.blob();
+        if (blob.size > 0) {
+          rememberAudioBlobUrl(url, URL.createObjectURL(blob));
+        }
+        return;
+      }
       const res = await fetchPlayableAudioResponse(url);
       if (res && res.ok) {
         const buffer = await res.arrayBuffer();
-        const contentType = res.headers.get("content-type") || "audio/mpeg";
-        const cache = await caches.open(AUDIO_CACHE_NAME);
-        await cache.put(
-          url,
-          new Response(buffer, {
-            status: 200,
-            headers: { "Content-Type": contentType },
-          })
-        );
-        const blob = new Blob([buffer], { type: contentType });
-        return {
-          src: URL.createObjectURL(blob),
-          revoke: true,
-          fromCache: false,
-        };
+        if (buffer.byteLength > 0) {
+          const contentType = res.headers.get("content-type") || "audio/mpeg";
+          const blob = new Blob([buffer], { type: contentType });
+          rememberAudioBlobUrl(url, URL.createObjectURL(blob));
+          await cache.put(
+            url,
+            new Response(buffer, {
+              status: 200,
+              headers: { "Content-Type": contentType },
+            })
+          );
+        }
       }
     } catch {
-      // Fall back below
+      // ignore background warm failure
+    } finally {
+      inFlightWarmUps.delete(url);
     }
+  })();
+}
+
+/**
+ * Resolves an immediately playable audio URL without blocking on network download.
+ */
+export async function getFastAudioSource(
+  url: string,
+  warmInBackground = true
+): Promise<{ src: string; revoke: boolean; fromCache: boolean }> {
+  const mem = memoryAudioBlobMap.get(url);
+  if (mem) {
+    return { src: mem, revoke: false, fromCache: true };
   }
 
-  // 3. Online streaming fallback (if offline and not cached, caller handles error)
+  const cachedUrl = await getCachedAudioObjectUrl(url);
+  if (cachedUrl) {
+    return { src: cachedUrl, revoke: false, fromCache: true };
+  }
+
+  const needsProxy = url.includes("r2.dev") || url.includes("duas.org");
+  if (warmInBackground && !needsProxy && navigator.onLine) {
+    warmAudioCache(url);
+  }
+
+  if (needsProxy) {
+    return {
+      src: `/api/audio-proxy?url=${encodeURIComponent(url)}`,
+      revoke: false,
+      fromCache: false,
+    };
+  }
+
   return { src: url, revoke: false, fromCache: false };
+}
+
+export async function fetchAndCacheAudioObjectUrl(
+  url: string
+): Promise<{ src: string; revoke: boolean; fromCache: boolean }> {
+  return getFastAudioSource(url, true);
 }
 
 export async function countCachedAudioUrls(urls: string[]): Promise<number> {
@@ -159,6 +253,7 @@ export async function prefetchAllOfflineTextData(
     "/",
     "/quran",
     "/duas",
+    "/books",
     "/favorites",
     "/nahj",
     "/masail",
@@ -173,6 +268,9 @@ export async function prefetchAllOfflineTextData(
     "/data/nahj/hikam.json",
     "/data/masail/khamenei.json",
     "/data/masail/sistani.json",
+    "/data/books/tehzeeb.json",
+    "/data/books/risalat-al-huquq.json",
+    "/data/books/ahadith.json",
     ...Array.from({ length: 114 }, (_, i) => `/data/surahs/${i + 1}.json`),
     ...allDuaIds.map((id) => `/data/duas/${id}.json`),
   ];

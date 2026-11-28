@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import pagesBg from "@/assets/images/pages.png";
 import { PWAInstallButton } from "@/components/PWAInstallButton";
 import { SURAH_LIST } from "@/data/surah-list";
+import { useScrollMemory } from "@/utils/scrollRestore";
 
 type PortalItem = {
   id: string;
@@ -16,6 +17,16 @@ type QuickIndexEntry = {
   id: string;
   title: string;
 };
+
+function isExcludedQuickZikr(id: string): boolean {
+  if (id.includes("~")) return true;
+  const m = /^A(\d+)$/i.exec(id);
+  if (m) {
+    const n = Number(m[1]);
+    if (n >= 5 && n <= 118) return true;
+  }
+  return false;
+}
 
 const PORTAL_SECTIONS: Array<{
   headingEn: string;
@@ -102,11 +113,32 @@ const PORTAL_SECTIONS: Array<{
         to: "/books?book=mafatih",
       },
       {
+        id: "sahifa-book",
+        ur: "صحیفۂ سجادیہ (مکمل کتاب)",
+        en: "Sahifa Sajjadiya (Book of 54 Supplications)",
+        sub: "Complete Zabur-e-Aal-e-Muhammad by Imam Zayn al-Abidin (a.s.)",
+        to: "/books?book=sahifa",
+      },
+      {
         id: "wazaif",
         ur: "باقیاتِ صالحات و وظائف",
         en: "Wazaif & Baqiyat al-Salihat",
-        sub: "74 Authentic Wazaif, Istikhara, Rizq, Protection & Daily Awrad",
+        sub: "75+ Authentic Wazaif, Istikhara, Rizq, Protection & Daily Awrad",
         to: "/books?book=wazaif",
+      },
+      {
+        id: "namaz-book",
+        ur: "کتابِ مستحب نمازیں",
+        en: "Kitab-ul-Namaz (Mustahab Prayers)",
+        sub: "56+ Recommended Prayers: Namaz-e-Shab, Jafar Tayyar, Ghufayla & Masumeen",
+        to: "/books?book=namaz",
+      },
+      {
+        id: "ziyarat-book",
+        ur: "زیارت نامہ معصومینؑ",
+        en: "Ziyarat Book (Complete Collection)",
+        sub: "Ashura, Warith, Jamia Kabira, Nahiya, Aminullah & Sacred Shrines",
+        to: "/books?book=ziyarat-book",
       },
       {
         id: "tehzeeb",
@@ -124,8 +156,8 @@ const PORTAL_SECTIONS: Array<{
       },
       {
         id: "ahadith",
-        ur: "منتخب احادیثِ چودہ معصومینؑ",
-        en: "Selected Ahadith (Kafi & Bihar al-Anwar)",
+        ur: "اصولِ کافی، تحف العقول و منتخب احادیث",
+        en: "Usul al-Kafi, Tuhaf al-Uqul & Selected Ahadith",
         sub: "Sayings of Prophet (s.a.w.a.) & 12 Imams (a.s.) in Arabic, Urdu & English",
         to: "/books?book=ahadith",
       },
@@ -151,6 +183,7 @@ export function MainPortalPage() {
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
   const [zikrIndex, setZikrIndex] = useState<QuickIndexEntry[]>([]);
+  useScrollMemory("portal", true);
 
   useEffect(() => {
     let mounted = true;
@@ -211,7 +244,7 @@ export function MainPortalPage() {
 
     const seenZikr = new Set<string>();
     for (const z of zikrIndex) {
-      if (seenZikr.has(z.id)) continue;
+      if (isExcludedQuickZikr(z.id) || seenZikr.has(z.id)) continue;
       if (z.title.toLowerCase().includes(q)) {
         seenZikr.add(z.id);
         matches.push({

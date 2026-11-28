@@ -1,6 +1,7 @@
 import express from "express";
 import fs from "node:fs";
 import path from "node:path";
+import { Readable } from "node:stream";
 import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -15,11 +16,42 @@ const ALLOWED_AUDIO_PREFIXES = [
   "https://mp3.duas.org/",
 ];
 
+const ttsCache = new Map<string, Buffer>();
+const TTS_CACHE_MAX = 800;
+
+const audioProxyCache = new Map<string, { contentType: string; buf: Buffer }>();
+const AUDIO_PROXY_CACHE_MAX = 80;
+const AUDIO_PROXY_CACHE_LIMIT_BYTES = 600 * 1024;
+
+function setTtsCache(key: string, buf: Buffer) {
+  if (ttsCache.has(key)) {
+    ttsCache.delete(key);
+  } else if (ttsCache.size >= TTS_CACHE_MAX) {
+    const oldestKey = ttsCache.keys().next().value;
+    if (oldestKey !== undefined) {
+      ttsCache.delete(oldestKey);
+    }
+  }
+  ttsCache.set(key, buf);
+}
+
+function setAudioProxyCache(key: string, contentType: string, buf: Buffer) {
+  if (buf.length === 0 || buf.length > AUDIO_PROXY_CACHE_LIMIT_BYTES) return;
+  if (audioProxyCache.has(key)) {
+    audioProxyCache.delete(key);
+  } else if (audioProxyCache.size >= AUDIO_PROXY_CACHE_MAX) {
+    const oldestKey = audioProxyCache.keys().next().value;
+    if (oldestKey !== undefined) {
+      audioProxyCache.delete(oldestKey);
+    }
+  }
+  audioProxyCache.set(key, { contentType, buf });
+}
+
 async function startServer() {
   const app = express();
 
-  // Same-origin audio proxy so MP3 recitations from R2/Quran.com can be
-  // cached as readable 200 OK Blobs in CacheStorage for 100% offline playback.
+  // Streaming same-origin audio proxy with Range support & small-file memory cache
   app.get("/api/audio-proxy", async (req, res) => {
     const rawUrl = typeof req.query.url === "string" ? req.query.url : "";
     if (
@@ -30,24 +62,152 @@ async function startServer() {
       return;
     }
 
+    const hasRange = typeof req.headers.range === "string" && req.headers.range.length > 0;
+    if (!hasRange) {
+      const cachedAudio = audioProxyCache.get(rawUrl);
+      if (cachedAudio) {
+        res.setHeader("Content-Type", cachedAudio.contentType);
+        res.setHeader("Content-Length", String(cachedAudio.buf.length));
+        res.setHeader("Accept-Ranges", "bytes");
+        res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+        res.status(200).send(cachedAudio.buf);
+        return;
+      }
+    }
+
     try {
-      const upstream = await fetch(rawUrl);
-      if (!upstream.ok) {
+      const forwardHeaders: Record<string, string> = {};
+      if (hasRange) {
+        forwardHeaders.Range = req.headers.range as string;
+      }
+
+      const upstream = await fetch(rawUrl, { headers: forwardHeaders });
+      if (!upstream.ok && upstream.status !== 206) {
         res.status(upstream.status).json({ error: "Upstream audio fetch failed." });
         return;
       }
 
       const contentType = upstream.headers.get("content-type") || "audio/mpeg";
-      const arrayBuffer = await upstream.arrayBuffer();
-      const buffer = Buffer.from(arrayBuffer);
+      const contentLength = upstream.headers.get("content-length");
+      const contentRange = upstream.headers.get("content-range");
+      const acceptRanges = upstream.headers.get("accept-ranges") || "bytes";
 
       res.setHeader("Content-Type", contentType);
-      res.setHeader("Content-Length", String(buffer.length));
+      res.setHeader("Accept-Ranges", acceptRanges);
       res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
-      res.status(200).send(buffer);
+      if (contentLength) res.setHeader("Content-Length", contentLength);
+      if (contentRange) res.setHeader("Content-Range", contentRange);
+
+      res.status(upstream.status);
+
+      const numericLen = contentLength ? Number(contentLength) : 0;
+      if (
+        !hasRange &&
+        upstream.status === 200 &&
+        numericLen > 0 &&
+        numericLen <= AUDIO_PROXY_CACHE_LIMIT_BYTES
+      ) {
+        const buf = Buffer.from(await upstream.arrayBuffer());
+        setAudioProxyCache(rawUrl, contentType, buf);
+        res.send(buf);
+        return;
+      }
+
+      if (upstream.body) {
+        const nodeStream = Readable.fromWeb(
+          upstream.body as unknown as import("node:stream/web").ReadableStream
+        );
+        nodeStream.on("error", () => {
+          if (!res.headersSent) {
+            res.status(502).end();
+          } else {
+            res.end();
+          }
+        });
+        nodeStream.pipe(res);
+      } else {
+        const arrayBuffer = await upstream.arrayBuffer();
+        const buf = Buffer.from(arrayBuffer);
+        if (!hasRange && upstream.status === 200) {
+          setAudioProxyCache(rawUrl, contentType, buf);
+        }
+        res.send(buf);
+      }
     } catch {
-      res.status(502).json({ error: "Failed to fetch upstream audio." });
+      if (!res.headersSent) {
+        res.status(502).json({ error: "Failed to fetch upstream audio." });
+      }
     }
+  });
+
+  // Reliable Arabic / Urdu / English TTS audio endpoint for Munajat & Duas
+  app.get("/api/tts", async (req, res) => {
+    const rawLang = typeof req.query.tl === "string" ? req.query.tl : "ar";
+    const tl = rawLang === "ur" || rawLang === "en" ? rawLang : "ar";
+    const rawText = typeof req.query.q === "string" ? req.query.q.trim() : "";
+
+    if (!rawText || rawText.length > 300) {
+      res.status(400).json({ error: "Invalid TTS query." });
+      return;
+    }
+
+    const cacheKey = `${tl}:${rawText}`;
+    const cached = ttsCache.get(cacheKey);
+    if (cached) {
+      res.setHeader("Content-Type", "audio/mpeg");
+      res.setHeader("Content-Length", String(cached.length));
+      res.setHeader("Cache-Control", "public, max-age=604800");
+      res.status(200).send(cached);
+      return;
+    }
+
+    try {
+      const ttsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${encodeURIComponent(
+        tl
+      )}&q=${encodeURIComponent(rawText)}`;
+
+      const upstream = await fetch(ttsUrl, {
+        headers: {
+          "User-Agent":
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36",
+          Referer: "https://translate.google.com/",
+        },
+      });
+
+      if (!upstream.ok) {
+        res.status(upstream.status).json({ error: "Upstream TTS failed." });
+        return;
+      }
+
+      const buf = Buffer.from(await upstream.arrayBuffer());
+      if (buf.length === 0) {
+        res.status(502).json({ error: "Empty TTS audio." });
+        return;
+      }
+
+      setTtsCache(cacheKey, buf);
+      res.setHeader("Content-Type", "audio/mpeg");
+      res.setHeader("Content-Length", String(buf.length));
+      res.setHeader("Cache-Control", "public, max-age=604800");
+      res.status(200).send(buf);
+    } catch {
+      res.status(502).json({ error: "TTS service unavailable." });
+    }
+  });
+
+  // Never serve index.html for missing JSON data files
+  app.use("/data", (req, res, next) => {
+    const relPath = decodeURIComponent(req.path || "").replace(/^\/+/, "");
+    const localFile = path.resolve(__dirname, "public", "data", relPath);
+    if (!localFile.startsWith(path.resolve(__dirname, "public", "data"))) {
+      res.status(403).json({ error: "Forbidden" });
+      return;
+    }
+    if (fs.existsSync(localFile) && fs.statSync(localFile).isFile()) {
+      res.sendFile(localFile);
+      return;
+    }
+    res.status(404).json({ error: "Data file not found" });
   });
 
   if (!isProd) {

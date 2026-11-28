@@ -1,8 +1,18 @@
-import { useEffect, useMemo, useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import pagesBg from "@/assets/images/pages.png";
+import { getZikrUrduTitle } from "@/data/zikrUrduTitles";
+import { useScrollMemory, useSmartBack } from "@/utils/scrollRestore";
 
-type BookId = "mafatih" | "wazaif" | "tehzeeb" | "risalat-al-huquq" | "ahadith";
+type BookId =
+  | "mafatih"
+  | "sahifa"
+  | "wazaif"
+  | "namaz"
+  | "ziyarat-book"
+  | "tehzeeb"
+  | "risalat-al-huquq"
+  | "ahadith";
 
 type ZikrIndexEntry = { id: string; title: string };
 
@@ -46,10 +56,17 @@ type AhadithData = {
 
 const BOOK_TABS: Array<{ id: BookId; labelUr: string; labelEn: string }> = [
   { id: "mafatih", labelUr: "مفاتیح الجنان", labelEn: "Mafatih al-Jinan" },
+  { id: "sahifa", labelUr: "صحیفۂ سجادیہ", labelEn: "Sahifa Sajjadiya" },
   { id: "wazaif", labelUr: "باقیاتِ صالحات و وظائف", labelEn: "Wazaif & Awrad" },
+  { id: "namaz", labelUr: "کتابِ مستحب نمازیں", labelEn: "Mustahab Namaz" },
+  { id: "ziyarat-book", labelUr: "زیارت نامہ", labelEn: "Ziyarat Book" },
   { id: "tehzeeb", labelUr: "تہذیب الاسلام", labelEn: "Tehzeeb ul Islam" },
   { id: "risalat-al-huquq", labelUr: "رسالہ حقوقؑ", labelEn: "Risalat al-Huquq" },
-  { id: "ahadith", labelUr: "احادیثِ معصومینؑ", labelEn: "Ahadith" },
+  {
+    id: "ahadith",
+    labelUr: "اصولِ کافی و احادیث",
+    labelEn: "Usul al-Kafi & Ahadith",
+  },
 ];
 
 type MafatihSection = {
@@ -67,12 +84,6 @@ const MAFATIH_SECTIONS: MafatihSection[] = [
     match: (id) => /^D\d+$/i.test(id),
   },
   {
-    id: "days",
-    titleUr: "ہفتے کے ساتوں دنوں کے اعمال، دعائیں و زیارات",
-    titleEn: "Days of the Week (Duas, Namaz & Ziyarat)",
-    match: (id) => /^[JKLMNOPQ]\d+$/i.test(id),
-  },
-  {
     id: "namaz",
     titleUr: "مستحب نمازیں (نمازِ شب، جعفر طیار و معصومینؑ)",
     titleEn: "Recommended Namaz",
@@ -82,7 +93,8 @@ const MAFATIH_SECTIONS: MafatihSection[] = [
     id: "months",
     titleUr: "رجب، شعبان، رمضان، محرم و ذی الحجہ کے اعمال",
     titleEn: "Sacred Months (Rajab, Shaban, Ramadan, Muharram, Dhul-Hijjah)",
-    match: (id) => /^(X|Y|Z|AA|AB|AC|AD|AE|AF|AG|AH|AI|AJ|AK|AL|AM|AN|AP|AQ)/i.test(id),
+    match: (id) =>
+      /^(X|Y|Z|AA|AB|AC|AD|AE|AF|AG|AH|AI|AJ|AK|AL|AM|AN|AP|AQ)/i.test(id),
   },
   {
     id: "duas",
@@ -110,6 +122,32 @@ const MAFATIH_SECTIONS: MafatihSection[] = [
   },
 ];
 
+const WAZAIF_FILTERS = [
+  { id: "all", labelUr: "تمام وظائف" },
+  { id: "istikhara", labelUr: "استخارہ و حاجات" },
+  { id: "protection", labelUr: "احراز و حفاظت" },
+  { id: "rizq", labelUr: "رزق و برکت" },
+  { id: "taqibaat", labelUr: "تعقیبات و صلوات" },
+] as const;
+
+const HADITH_SOURCES = [
+  { id: "all", labelUr: "تمام کتب" },
+  { id: "kafi", labelUr: "الکافی" },
+  { id: "tuhaf", labelUr: "تحف العقول" },
+  { id: "nahj", labelUr: "نہج البلاغہ" },
+  { id: "other", labelUr: "بحار الانوار و دیگر" },
+] as const;
+
+function isExcludedBookEntry(id: string): boolean {
+  if (id.includes("~")) return true;
+  const m = /^A(\d+)$/i.exec(id);
+  if (m) {
+    const n = Number(m[1]);
+    if (n >= 5 && n <= 118) return true;
+  }
+  return false;
+}
+
 // Single-load module-level caches
 let zikrCache: ZikrIndexEntry[] | null = null;
 let tehzeebCache: TehzeebData | null = null;
@@ -118,7 +156,7 @@ let ahadithCache: AhadithData | null = null;
 
 export function ShiaBooksPage() {
   const navigate = useNavigate();
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const rawBook = searchParams.get("book") as BookId | null;
   const activeBook: BookId =
     rawBook && BOOK_TABS.some((b) => b.id === rawBook) ? rawBook : "mafatih";
@@ -129,6 +167,7 @@ export function ShiaBooksPage() {
 
   const [zikrIndex, setZikrIndex] = useState<ZikrIndexEntry[]>(zikrCache ?? []);
   const [mafatihSec, setMafatihSec] = useState<string>("taqibaat");
+  const [wazaifFilter, setWazaifFilter] = useState<string>("all");
 
   const [tehzeeb, setTehzeeb] = useState<TehzeebData | null>(tehzeebCache);
   const [selectedTehzeebIdx, setSelectedTehzeebIdx] = useState<number | null>(
@@ -138,13 +177,24 @@ export function ShiaBooksPage() {
   const [risala, setRisala] = useState<RisalaData | null>(risalaCache);
   const [ahadith, setAhadith] = useState<AhadithData | null>(ahadithCache);
   const [hadithMode, setHadithMode] = useState<"ur" | "en">("ur");
+  const [hadithSource, setHadithSource] = useState<string>("all");
+  const tehzeebScrollRef = useRef(0);
+  const handleBack = useSmartBack("/");
+  useScrollMemory(`books-${activeBook}-${mafatihSec}`, !loading);
+
+  const needsZikrIndex =
+    activeBook === "mafatih" ||
+    activeBook === "sahifa" ||
+    activeBook === "wazaif" ||
+    activeBook === "namaz" ||
+    activeBook === "ziyarat-book";
 
   useEffect(() => {
     let mounted = true;
     setError(null);
 
     async function loadBook() {
-      if (activeBook === "mafatih" || activeBook === "wazaif") {
+      if (needsZikrIndex) {
         if (zikrCache) {
           setZikrIndex(zikrCache);
           return;
@@ -152,7 +202,7 @@ export function ShiaBooksPage() {
         setLoading(true);
         try {
           const res = await fetch("/data/zikr-index.json");
-          if (!res.ok) throw new Error("Failed to load Mafatih index.");
+          if (!res.ok) throw new Error("Failed to load book index.");
           const data = (await res.json()) as ZikrIndexEntry[];
           zikrCache = data;
           if (mounted) setZikrIndex(data);
@@ -223,22 +273,23 @@ export function ShiaBooksPage() {
     return () => {
       mounted = false;
     };
-  }, [activeBook]);
+  }, [activeBook, needsZikrIndex]);
 
-  function selectBook(book: BookId) {
-    setQuery("");
-    setSelectedTehzeebIdx(null);
-    setSearchParams({ book });
-  }
+  const matchesEntry = (x: ZikrIndexEntry, qLower: string, qRaw: string) => {
+    if (!qLower) return true;
+    const ur = getZikrUrduTitle(x.id, x.title);
+    return x.title.toLowerCase().includes(qLower) || ur.includes(qRaw);
+  };
 
   const mafatihItems = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const qRaw = query.trim();
+    const q = qRaw.toLowerCase();
     const seen = new Set<string>();
     if (q) {
       return zikrIndex
         .filter((x) => {
-          if (seen.has(x.id)) return false;
-          if (x.title.toLowerCase().includes(q)) {
+          if (isExcludedBookEntry(x.id) || seen.has(x.id)) return false;
+          if (matchesEntry(x, q, qRaw)) {
             seen.add(x.id);
             return true;
           }
@@ -246,9 +297,10 @@ export function ShiaBooksPage() {
         })
         .slice(0, 80);
     }
-    const sec = MAFATIH_SECTIONS.find((s) => s.id === mafatihSec) ?? MAFATIH_SECTIONS[0];
+    const sec =
+      MAFATIH_SECTIONS.find((s) => s.id === mafatihSec) ?? MAFATIH_SECTIONS[0];
     return zikrIndex.filter((x) => {
-      if (seen.has(x.id)) return false;
+      if (isExcludedBookEntry(x.id) || seen.has(x.id)) return false;
       if (sec.match(x.id)) {
         seen.add(x.id);
         return true;
@@ -257,23 +309,102 @@ export function ShiaBooksPage() {
     });
   }, [zikrIndex, mafatihSec, query]);
 
+  const sahifaBookItems = useMemo(() => {
+    const qRaw = query.trim();
+    const q = qRaw.toLowerCase();
+    const byNum = new Map<number, ZikrIndexEntry>();
+    for (const x of zikrIndex) {
+      if (/^AS\d+$/i.test(x.id)) {
+        const n = Number(x.id.slice(2));
+        if (n >= 1 && n <= 54 && !byNum.has(n)) {
+          byNum.set(n, x);
+        }
+      }
+    }
+    return Array.from(byNum.entries())
+      .sort((a, b) => a[0] - b[0])
+      .map(([, item]) => item)
+      .filter((x) => matchesEntry(x, q, qRaw));
+  }, [zikrIndex, query]);
+
   const wazaifItems = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const qRaw = query.trim();
+    const q = qRaw.toLowerCase();
     const seen = new Set<string>();
     return zikrIndex.filter((x) => {
-      if (seen.has(x.id)) return false;
+      if (isExcludedBookEntry(x.id) || seen.has(x.id)) return false;
+      const t = x.title.toLowerCase();
       const isWazifa =
         /^I\d+/i.test(x.id) ||
         /^D\d+$/i.test(x.id) ||
-        x.title.toLowerCase().includes("rizq") ||
-        x.title.toLowerCase().includes("sustenance") ||
-        x.title.toLowerCase().includes("istikhara") ||
-        x.title.toLowerCase().includes("hirz") ||
-        x.title.toLowerCase().includes("protection") ||
-        x.title.toLowerCase().includes("shifa") ||
-        x.title.toLowerCase().includes("salawat");
+        t.includes("rizq") ||
+        t.includes("sustenance") ||
+        t.includes("istikhara") ||
+        t.includes("hirz") ||
+        t.includes("protection") ||
+        t.includes("shifa") ||
+        t.includes("salawat");
       if (!isWazifa) return false;
-      if (q && !x.title.toLowerCase().includes(q)) return false;
+      if (wazaifFilter === "istikhara") {
+        if (!t.includes("istikhara") && !t.includes("need") && !t.includes("hajat"))
+          return false;
+      } else if (wazaifFilter === "protection") {
+        if (
+          !t.includes("hirz") &&
+          !t.includes("protection") &&
+          !t.includes("safety") &&
+          !t.includes("evil")
+        )
+          return false;
+      } else if (wazaifFilter === "rizq") {
+        if (!t.includes("rizq") && !t.includes("sustenance") && !t.includes("debt"))
+          return false;
+      } else if (wazaifFilter === "taqibaat") {
+        if (
+          !/^D\d+$/i.test(x.id) &&
+          !t.includes("taqibat") &&
+          !t.includes("salawat")
+        )
+          return false;
+      }
+      if (!matchesEntry(x, q, qRaw)) return false;
+      seen.add(x.id);
+      return true;
+    });
+  }, [zikrIndex, wazaifFilter, query]);
+
+  const namazBookItems = useMemo(() => {
+    const qRaw = query.trim();
+    const q = qRaw.toLowerCase();
+    const seen = new Set<string>();
+    return zikrIndex.filter((x) => {
+      if (isExcludedBookEntry(x.id) || seen.has(x.id)) return false;
+      const t = x.title.toLowerCase();
+      const isNamaz =
+        /^F\d+$/i.test(x.id) ||
+        t.includes("namaz") ||
+        t.includes("salat") ||
+        t.includes("prayer");
+      if (!isNamaz) return false;
+      if (!matchesEntry(x, q, qRaw)) return false;
+      seen.add(x.id);
+      return true;
+    });
+  }, [zikrIndex, query]);
+
+  const ziyaratBookItems = useMemo(() => {
+    const qRaw = query.trim();
+    const q = qRaw.toLowerCase();
+    const seen = new Set<string>();
+    return zikrIndex.filter((x) => {
+      if (isExcludedBookEntry(x.id) || seen.has(x.id)) return false;
+      const t = x.title.toLowerCase();
+      const isZiyarat =
+        t.includes("ziyarat") ||
+        /^G\d+$/i.test(x.id) ||
+        /^(AG|AE|AH|AL|AP|AQ)\d+$/i.test(x.id);
+      if (!isZiyarat) return false;
+      if (!matchesEntry(x, q, qRaw)) return false;
       seen.add(x.id);
       return true;
     });
@@ -294,15 +425,27 @@ export function ShiaBooksPage() {
   const filteredUrHadith = useMemo(() => {
     const list = ahadith?.bilingual ?? [];
     const q = query.trim();
-    if (!q) return list;
-    return list.filter(
-      (h) =>
+    return list.filter((h) => {
+      if (hadithSource === "kafi" && !h.sourceUr.includes("الکافی")) return false;
+      if (hadithSource === "tuhaf" && !h.sourceUr.includes("تحف")) return false;
+      if (hadithSource === "nahj" && !h.sourceUr.includes("نہج")) return false;
+      if (
+        hadithSource === "other" &&
+        (h.sourceUr.includes("الکافی") ||
+          h.sourceUr.includes("تحف") ||
+          h.sourceUr.includes("نہج"))
+      ) {
+        return false;
+      }
+      if (!q) return true;
+      return (
         h.ar.includes(q) ||
         h.ur.includes(q) ||
         h.speakerUr.includes(q) ||
         h.sourceUr.includes(q)
-    );
-  }, [ahadith, query]);
+      );
+    });
+  }, [ahadith, hadithSource, query]);
 
   const filteredEnHadith = useMemo(() => {
     const list = ahadith?.englishCollection ?? [];
@@ -319,47 +462,34 @@ export function ShiaBooksPage() {
       <main className="reader-content">
         <div className="reader-page">
           <header className="reader-header-fixed">
-            <Link to="/" className="reader-back-link">
-              ← Home
-            </Link>
-            <div className="top-header-badge">
-              <span className="top-header-badge-text">
-                {activeTabMeta.labelEn}
-              </span>
-            </div>
+            <button
+              type="button"
+              className="reader-back-link"
+              onClick={handleBack}
+            >
+              ← Back
+            </button>
             <h1 className="reader-header-title" dir="rtl">
               {activeTabMeta.labelUr}
             </h1>
-            <p className="reader-header-meta">
-              نورِ ہدایت — آف لائن اسلامی کتب و وظائف
+            <p className="reader-header-meta" dir="rtl">
+              نورِ ہدایت — مکمل اردو و عربی مجموعہ
             </p>
           </header>
-
-          <div className="selector-row" role="group" aria-label="Select Book">
-            {BOOK_TABS.map((b) => (
-              <button
-                key={b.id}
-                type="button"
-                onClick={() => selectBook(b.id)}
-                className={`selector-button${activeBook === b.id ? " active" : ""}`}
-              >
-                {b.labelUr}
-              </button>
-            ))}
-          </div>
 
           <div className="surah-search-wrap">
             <input
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder={`Search ${activeTabMeta.labelEn} / تلاش کریں...`}
+              placeholder={`${activeTabMeta.labelUr} میں تلاش کریں...`}
+              dir="rtl"
               className="surah-search-input"
               aria-label={`Search ${activeTabMeta.labelEn}`}
             />
           </div>
 
-          {loading && <p className="status-text">Loading book…</p>}
+          {loading && <p className="status-text">لوڈ ہو رہا ہے…</p>}
           {error && <p className="status-text">{error}</p>}
 
           {!loading && !error && activeBook === "mafatih" && (
@@ -382,58 +512,186 @@ export function ShiaBooksPage() {
                 ))}
               </div>
               <div className="portal-list masail-chapters-list">
-                {mafatihItems.map((item, idx) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    className="portal-row"
-                    onClick={() =>
-                      navigate(
-                        `/dua?id=${encodeURIComponent(item.id)}&from=all`
-                      )
-                    }
-                  >
-                    <div className="portal-row-left">
-                      <span className="portal-row-num">{idx + 1}</span>
-                      <span className="portal-row-en">{item.title}</span>
-                    </div>
-                    <span className="portal-row-arrow" aria-hidden="true">
-                      ›
-                    </span>
-                  </button>
-                ))}
+                {mafatihItems.map((item, idx) => {
+                  const urTitle = getZikrUrduTitle(item.id, item.title);
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className="portal-row portal-row-rtl"
+                      onClick={() =>
+                        navigate(
+                          `/dua?id=${encodeURIComponent(item.id)}&from=${encodeURIComponent("book:mafatih")}`
+                        )
+                      }
+                    >
+                      <div className="portal-row-left">
+                        <span className="portal-row-num">{idx + 1}</span>
+                        <span className="portal-row-ur-main" dir="rtl">
+                          {urTitle}
+                        </span>
+                      </div>
+                      <span className="portal-row-arrow" aria-hidden="true">
+                        ‹
+                      </span>
+                    </button>
+                  );
+                })}
                 {mafatihItems.length === 0 && (
-                  <p className="status-text masail-empty">
-                    No matching chapters found in Mafatih al-Jinan.
+                  <p className="status-text masail-empty" dir="rtl">
+                    مفاتیح الجنان میں کوئی متعلقہ عنوان نہیں ملا۔
                   </p>
                 )}
               </div>
             </>
           )}
 
-          {!loading && !error && activeBook === "wazaif" && (
+          {!loading && !error && activeBook === "sahifa" && (
             <div className="portal-list masail-chapters-list">
-              {wazaifItems.map((item, idx) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  className="portal-row"
-                  onClick={() =>
-                    navigate(`/dua?id=${encodeURIComponent(item.id)}&from=amaal`)
-                  }
-                >
-                  <div className="portal-row-left">
-                    <span className="portal-row-num">{idx + 1}</span>
-                    <span className="portal-row-en">{item.title}</span>
-                  </div>
-                  <span className="portal-row-arrow" aria-hidden="true">
-                    ›
-                  </span>
-                </button>
-              ))}
-              {wazaifItems.length === 0 && (
-                <p className="status-text masail-empty">
-                  No matching Wazaif found.
+              {sahifaBookItems.map((item, idx) => {
+                const urTitle = getZikrUrduTitle(item.id, item.title);
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className="portal-row portal-row-rtl"
+                    onClick={() =>
+                      navigate(
+                        `/dua?id=${encodeURIComponent(item.id)}&from=${encodeURIComponent("book:sahifa")}`
+                      )
+                    }
+                  >
+                    <div className="portal-row-left">
+                      <span className="portal-row-num">{idx + 1}</span>
+                      <span className="portal-row-ur-main" dir="rtl">
+                        {urTitle}
+                      </span>
+                    </div>
+                    <span className="portal-row-arrow" aria-hidden="true">
+                      ‹
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {!loading && !error && activeBook === "wazaif" && (
+            <>
+              <div className="selector-row" role="group" aria-label="Wazaif Categories">
+                {WAZAIF_FILTERS.map((f) => (
+                  <button
+                    key={f.id}
+                    type="button"
+                    onClick={() => setWazaifFilter(f.id)}
+                    className={`surah-nav-btn${
+                      wazaifFilter === f.id ? " active-pill" : ""
+                    }`}
+                  >
+                    {f.labelUr}
+                  </button>
+                ))}
+              </div>
+              <div className="portal-list masail-chapters-list">
+                {wazaifItems.map((item, idx) => {
+                  const urTitle = getZikrUrduTitle(item.id, item.title);
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className="portal-row portal-row-rtl"
+                      onClick={() =>
+                        navigate(
+                          `/dua?id=${encodeURIComponent(item.id)}&from=${encodeURIComponent("book:wazaif")}`
+                        )
+                      }
+                    >
+                      <div className="portal-row-left">
+                        <span className="portal-row-num">{idx + 1}</span>
+                        <span className="portal-row-ur-main" dir="rtl">
+                          {urTitle}
+                        </span>
+                      </div>
+                      <span className="portal-row-arrow" aria-hidden="true">
+                        ‹
+                      </span>
+                    </button>
+                  );
+                })}
+                {wazaifItems.length === 0 && (
+                  <p className="status-text masail-empty" dir="rtl">
+                    کوئی وظیفہ نہیں ملا۔
+                  </p>
+                )}
+              </div>
+            </>
+          )}
+
+          {!loading && !error && activeBook === "namaz" && (
+            <div className="portal-list masail-chapters-list">
+              {namazBookItems.map((item, idx) => {
+                const urTitle = getZikrUrduTitle(item.id, item.title);
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className="portal-row portal-row-rtl"
+                    onClick={() =>
+                      navigate(
+                        `/dua?id=${encodeURIComponent(item.id)}&from=${encodeURIComponent("book:namaz")}`
+                      )
+                    }
+                  >
+                    <div className="portal-row-left">
+                      <span className="portal-row-num">{idx + 1}</span>
+                      <span className="portal-row-ur-main" dir="rtl">
+                        {urTitle}
+                      </span>
+                    </div>
+                    <span className="portal-row-arrow" aria-hidden="true">
+                      ‹
+                    </span>
+                  </button>
+                );
+              })}
+              {namazBookItems.length === 0 && (
+                <p className="status-text masail-empty" dir="rtl">
+                  کوئی نماز نہیں ملی۔
+                </p>
+              )}
+            </div>
+          )}
+
+          {!loading && !error && activeBook === "ziyarat-book" && (
+            <div className="portal-list masail-chapters-list">
+              {ziyaratBookItems.map((item, idx) => {
+                const urTitle = getZikrUrduTitle(item.id, item.title);
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className="portal-row portal-row-rtl"
+                    onClick={() =>
+                      navigate(
+                        `/dua?id=${encodeURIComponent(item.id)}&from=${encodeURIComponent("book:ziyarat-book")}`
+                      )
+                    }
+                  >
+                    <div className="portal-row-left">
+                      <span className="portal-row-num">{idx + 1}</span>
+                      <span className="portal-row-ur-main" dir="rtl">
+                        {urTitle}
+                      </span>
+                    </div>
+                    <span className="portal-row-arrow" aria-hidden="true">
+                      ‹
+                    </span>
+                  </button>
+                );
+              })}
+              {ziyaratBookItems.length === 0 && (
+                <p className="status-text masail-empty" dir="rtl">
+                  کوئی زیارت نہیں ملی۔
                 </p>
               )}
             </div>
@@ -441,13 +699,19 @@ export function ShiaBooksPage() {
 
           {!loading && !error && activeBook === "tehzeeb" && tehzeeb && (
             <>
-              {selectedTehzeebIdx !== null && tehzeeb.chapters[selectedTehzeebIdx] ? (
+              {selectedTehzeebIdx !== null &&
+              tehzeeb.chapters[selectedTehzeebIdx] ? (
                 <section className="glass-panel nahj-reader-panel">
                   <div className="nahj-reader-top">
                     <button
                       type="button"
                       className="surah-nav-btn"
-                      onClick={() => setSelectedTehzeebIdx(null)}
+                      onClick={() => {
+                        setSelectedTehzeebIdx(null);
+                        requestAnimationFrame(() =>
+                          window.scrollTo(0, tehzeebScrollRef.current)
+                        );
+                      }}
                     >
                       ← تمام ابواب
                     </button>
@@ -458,9 +722,6 @@ export function ShiaBooksPage() {
                   <h2 className="masail-chapter-heading" dir="rtl">
                     {tehzeeb.chapters[selectedTehzeebIdx].titleUr}
                   </h2>
-                  <p className="masail-chapter-sub">
-                    {tehzeeb.chapters[selectedTehzeebIdx].titleEn}
-                  </p>
                   <div className="masail-body rtl" dir="rtl" lang="ur">
                     {tehzeeb.chapters[selectedTehzeebIdx].ur.map((p, i) => (
                       <p key={i} className="masail-para">
@@ -486,26 +747,22 @@ export function ShiaBooksPage() {
                       <button
                         key={ch.id}
                         type="button"
-                        className="portal-row"
-                        onClick={() => setSelectedTehzeebIdx(idx)}
+                        className="portal-row portal-row-rtl"
+                        onClick={() => {
+                          tehzeebScrollRef.current = window.scrollY;
+                          setSelectedTehzeebIdx(idx);
+                          window.scrollTo(0, 0);
+                        }}
                       >
                         <div className="portal-row-left">
                           <span className="portal-row-num">{idx + 1}</span>
-                          <div className="portal-row-en-stack">
-                            <span className="portal-row-en">{ch.titleEn}</span>
-                            <span className="portal-row-sub">
-                              {ch.ur.length} sections · Allama Majlisi
-                            </span>
-                          </div>
-                        </div>
-                        <div className="portal-row-right">
-                          <span className="portal-row-ur" dir="rtl">
+                          <span className="portal-row-ur-main" dir="rtl">
                             {ch.titleUr}
                           </span>
-                          <span className="portal-row-arrow" aria-hidden="true">
-                            ‹
-                          </span>
                         </div>
+                        <span className="portal-row-arrow" aria-hidden="true">
+                          ‹
+                        </span>
                       </button>
                     ))}
                 </div>
@@ -565,6 +822,23 @@ export function ShiaBooksPage() {
                   English Collection ({ahadith.englishCollection.length})
                 </button>
               </div>
+
+              {hadithMode === "ur" && (
+                <div className="selector-row" role="group" aria-label="Hadith Book Source">
+                  {HADITH_SOURCES.map((src) => (
+                    <button
+                      key={src.id}
+                      type="button"
+                      onClick={() => setHadithSource(src.id)}
+                      className={`surah-nav-btn${
+                        hadithSource === src.id ? " active-pill" : ""
+                      }`}
+                    >
+                      {src.labelUr}
+                    </button>
+                  ))}
+                </div>
+              )}
 
               <div className="nahj-list">
                 {hadithMode === "ur"

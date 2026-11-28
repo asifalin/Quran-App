@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import pagesBg from "@/assets/images/pages.png";
 import { useAppSettings } from "@/context/AppSettingsContext";
+import { getZikrUrduTitle } from "@/data/zikrUrduTitles";
+import { useScrollMemory, useSmartBack } from "@/utils/scrollRestore";
 
 type ZikrCategory = "all" | "dua" | "ziyarat" | "amaal" | "munajat" | "sahifa";
 
@@ -701,8 +703,7 @@ const FEATURED_SHIA_LIBRARY: FeaturedItem[] = [
   },
 ];
 
-const ZIKR_INDEX_URL =
-  "https://raw.githubusercontent.com/saeedjassani/ShiaCompanion/master/assets/zikr.json";
+let zikrIndexCache: ZikrIndexEntry[] | null = null;
 
 export function DuasPage() {
   const navigate = useNavigate();
@@ -719,10 +720,20 @@ export function DuasPage() {
       : "all";
 
   const [query, setQuery] = useState("");
-  const [allIndex, setAllIndex] = useState<ZikrIndexEntry[]>([]);
-  const [loadingIndex, setLoadingIndex] = useState(false);
+  const [allIndex, setAllIndex] = useState<ZikrIndexEntry[]>(
+    () => zikrIndexCache ?? []
+  );
+  const [loadingIndex, setLoadingIndex] = useState(!zikrIndexCache);
+  const handleBack = useSmartBack("/");
+  useScrollMemory(`duas-${category}`, !loadingIndex);
 
   useEffect(() => {
+    if (zikrIndexCache) {
+      setAllIndex(zikrIndexCache);
+      setLoadingIndex(false);
+      return;
+    }
+
     let mounted = true;
     setLoadingIndex(true);
 
@@ -732,20 +743,12 @@ export function DuasPage() {
         if (localRes && localRes.ok) {
           const localList = (await localRes.json()) as ZikrIndexEntry[];
           if (mounted && Array.isArray(localList) && localList.length > 0) {
+            zikrIndexCache = localList;
             setAllIndex(localList);
             setLoadingIndex(false);
             return;
           }
         }
-
-        const r = await fetch(ZIKR_INDEX_URL);
-        const json = (await r.json()) as Record<string, { title: string }>;
-        if (!mounted) return;
-        const list = Object.entries(json).map(([rawId, entry]) => ({
-          id: rawId.includes("|") ? rawId.split("|").pop()! : rawId,
-          title: entry.title,
-        }));
-        setAllIndex(list);
       } catch {
         // Featured items still work even if index fails
       } finally {
@@ -760,39 +763,70 @@ export function DuasPage() {
     };
   }, []);
 
+  const availableIds = useMemo(
+    () => (allIndex.length > 0 ? new Set(allIndex.map((x) => x.id)) : null),
+    [allIndex]
+  );
+
   const filteredFeatured = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const qRaw = query.trim();
+    const q = qRaw.toLowerCase();
     return FEATURED_SHIA_LIBRARY.filter((item) => {
+      if (availableIds && !availableIds.has(item.id)) {
+        return false;
+      }
       if (category !== "all" && item.category !== category) {
         return false;
       }
       if (!q) return true;
+      const urTitle = getZikrUrduTitle(item.id, item.title);
       return (
+        urTitle.includes(qRaw) ||
         item.title.toLowerCase().includes(q) ||
-        item.arabic.includes(q) ||
+        item.arabic.includes(qRaw) ||
         item.subtitle.toLowerCase().includes(q)
       );
     });
-  }, [category, query]);
+  }, [category, query, availableIds]);
+
+  function isExcludedFromDuas(id: string): boolean {
+    if (id.includes("~")) return true;
+    const quranMatch = /^A(\d+)$/i.exec(id);
+    if (quranMatch) {
+      const num = Number(quranMatch[1]);
+      if (num >= 5 && num <= 118) return true;
+    }
+    return false;
+  }
 
   const searchResults = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (q.length < 2) return [];
+    const qRaw = query.trim();
+    const q = qRaw.toLowerCase();
+    if (category !== "amaal" || q.length < 2) return [];
     const featuredIds = new Set(FEATURED_SHIA_LIBRARY.map((f) => f.id));
     const seen = new Set<string>();
     return allIndex
       .filter((item) => {
-        if (featuredIds.has(item.id) || seen.has(item.id)) return false;
-        const match = item.title.toLowerCase().includes(q);
+        if (
+          isExcludedFromDuas(item.id) ||
+          featuredIds.has(item.id) ||
+          seen.has(item.id)
+        ) {
+          return false;
+        }
+        const urTitle = getZikrUrduTitle(item.id, item.title);
+        const match =
+          item.title.toLowerCase().includes(q) || urTitle.includes(qRaw);
         if (match) seen.add(item.id);
         return match;
       })
       .slice(0, 40);
-  }, [allIndex, query]);
+  }, [allIndex, query, category]);
 
   const sahifaItems = useMemo(() => {
     if (category !== "sahifa") return [];
-    const q = query.trim().toLowerCase();
+    const qRaw = query.trim();
+    const q = qRaw.toLowerCase();
     const byNum = new Map<number, ZikrIndexEntry>();
     for (const item of allIndex) {
       if (/^AS\d+$/i.test(item.id)) {
@@ -802,25 +836,15 @@ export function DuasPage() {
         }
       }
     }
-    const extraTitles: Record<number, string> = {
-      7: "Sahifa Sajjadiya 7: In Worrisome Tasks",
-      43: "Sahifa Sajjadiya 43: On Looking at the New Crescent Moon",
-      44: "Sahifa Sajjadiya 44: Welcoming the Month of Ramadan",
-      45: "Sahifa Sajjadiya 45: Bidding Farewell to Ramadan",
-    };
-    for (const [numStr, title] of Object.entries(extraTitles)) {
-      const n = Number(numStr);
-      if (!byNum.has(n)) {
-        byNum.set(n, { id: `AS${n}`, title });
-      }
-    }
 
     return Array.from(byNum.entries())
       .sort((a, b) => a[0] - b[0])
       .map(([, item]) => item)
       .filter((item) => {
         if (!q) return true;
+        const urTitle = getZikrUrduTitle(item.id, item.title);
         return (
+          urTitle.includes(qRaw) ||
           item.title.toLowerCase().includes(q) ||
           item.id.toLowerCase().includes(q)
         );
@@ -828,22 +852,21 @@ export function DuasPage() {
   }, [category, allIndex, query]);
 
   const categoryExtraItems = useMemo(() => {
-    if (category === "sahifa") return [];
-    const q = query.trim().toLowerCase();
+    if (category !== "amaal") return [];
+    const qRaw = query.trim();
+    const q = qRaw.toLowerCase();
     const featuredIds = new Set(FEATURED_SHIA_LIBRARY.map((f) => f.id));
     const seen = new Set<string>();
     return allIndex.filter((item) => {
-      if (featuredIds.has(item.id) || seen.has(item.id)) return false;
+      if (
+        isExcludedFromDuas(item.id) ||
+        featuredIds.has(item.id) ||
+        seen.has(item.id)
+      ) {
+        return false;
+      }
       const t = item.title.toLowerCase();
-      const isZiyarat =
-        t.includes("ziyarat") ||
-        item.id.startsWith("G") ||
-        item.id.startsWith("AG") ||
-        item.id.startsWith("AE") ||
-        item.id.startsWith("AH") ||
-        item.id.startsWith("AL") ||
-        item.id.startsWith("AP") ||
-        item.id.startsWith("AQ");
+      const urTitle = getZikrUrduTitle(item.id, item.title);
       const isMunajat =
         t.includes("munajat") ||
         /^H\d+$/i.test(item.id) ||
@@ -858,15 +881,9 @@ export function DuasPage() {
           t.includes("hirz") ||
           item.id.startsWith("D") ||
           item.id.startsWith("I"));
-      const isSahifa = /^AS\d+$/i.test(item.id);
 
-      if (category === "ziyarat" && !isZiyarat) return false;
-      if (category === "amaal" && !isAmaal) return false;
-      if (category === "munajat" && !isMunajat) return false;
-      if (category === "dua" && (isZiyarat || isAmaal || isMunajat || isSahifa)) {
-        if (!t.includes("dua") && !t.includes("supplication")) return false;
-      }
-      if (q && !t.includes(q)) return false;
+      if (!isAmaal) return false;
+      if (q && !t.includes(q) && !urTitle.includes(qRaw)) return false;
       seen.add(item.id);
       return true;
     });
@@ -885,9 +902,13 @@ export function DuasPage() {
       <img src={pagesBg} alt="" className="home-bg-image" />
       <main className="home-safe-area">
         <header className="top-header reader-header-fixed">
-          <Link to="/" className="reader-back-link">
-            ← Home
-          </Link>
+          <button
+            type="button"
+            className="reader-back-link"
+            onClick={handleBack}
+          >
+            ← Back
+          </button>
           <div className="top-header-badge">
             <span className="top-header-badge-text">{headerMeta.badge}</span>
           </div>
@@ -902,7 +923,8 @@ export function DuasPage() {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={`Search ${headerMeta.badge}...`}
+            placeholder={`${headerMeta.titleUr} میں تلاش کریں...`}
+            dir="rtl"
             className="surah-search-input"
             aria-label={`Search ${headerMeta.badge}`}
           />
@@ -912,11 +934,12 @@ export function DuasPage() {
           {category === "sahifa" ? (
             <>
               {loadingIndex && sahifaItems.length === 0 && (
-                <p className="status-text">Loading Sahifa Sajjadiya…</p>
+                <p className="status-text">صحیفۂ سجادیہ لوڈ ہو رہا ہے…</p>
               )}
               {sahifaItems.map((item) => {
                 const fav = isDuaFavorite(item.id);
                 const num = item.id.slice(2);
+                const urTitle = getZikrUrduTitle(item.id, item.title);
                 return (
                   <div key={item.id} className="surah-card-wrap">
                     <button
@@ -924,11 +947,13 @@ export function DuasPage() {
                       className="surah-card-btn"
                       onClick={() => openDua(item.id)}
                     >
-                      <div className="surah-card-inner">
+                      <div className="surah-card-inner surah-card-inner-rtl">
                         <span className="surah-card-arabic" dir="rtl">
                           الصحيفة السجادية · {num}
                         </span>
-                        <span className="surah-card-english">{item.title}</span>
+                        <span className="surah-card-urdu-title" dir="rtl">
+                          {urTitle}
+                        </span>
                       </div>
                     </button>
                     <button
@@ -937,13 +962,13 @@ export function DuasPage() {
                       onClick={() =>
                         toggleFavoriteDua({
                           id: item.id,
-                          title: item.title,
+                          title: urTitle,
                         })
                       }
                       aria-label={
                         fav
-                          ? `Remove ${item.title} from Favorites`
-                          : `Add ${item.title} to Favorites`
+                          ? `Remove ${urTitle} from Favorites`
+                          : `Add ${urTitle} to Favorites`
                       }
                     >
                       {fav ? "♥" : "♡"}
@@ -956,6 +981,7 @@ export function DuasPage() {
             <>
               {filteredFeatured.map((item) => {
                 const fav = isDuaFavorite(item.id);
+                const urTitle = getZikrUrduTitle(item.id, item.title);
                 return (
                   <div key={item.id} className="surah-card-wrap">
                     <button
@@ -963,14 +989,14 @@ export function DuasPage() {
                       className="surah-card-btn"
                       onClick={() => openDua(item.id)}
                     >
-                      <div className="surah-card-inner">
+                      <div className="surah-card-inner surah-card-inner-rtl">
                         <span className="surah-card-arabic" dir="rtl">
                           {item.arabic}
                         </span>
-                        <span className="surah-card-english">{item.title}</span>
-                        <span className="dua-card-subtitle">
-                          {item.subtitle}
+                        <span className="surah-card-urdu-title" dir="rtl">
+                          {urTitle}
                         </span>
+                        <span className="dua-card-subtitle">{item.title}</span>
                       </div>
                     </button>
                     <button
@@ -979,14 +1005,14 @@ export function DuasPage() {
                       onClick={() =>
                         toggleFavoriteDua({
                           id: item.id,
-                          title: item.title,
+                          title: urTitle,
                           arabic: item.arabic,
                         })
                       }
                       aria-label={
                         fav
-                          ? `Remove ${item.title} from Favorites`
-                          : `Add ${item.title} to Favorites`
+                          ? `Remove ${urTitle} from Favorites`
+                          : `Add ${urTitle} to Favorites`
                       }
                       title={fav ? "Remove from Favorites" : "Add to Favorites"}
                     >
@@ -998,6 +1024,7 @@ export function DuasPage() {
 
               {categoryExtraItems.map((item) => {
                 const fav = isDuaFavorite(item.id);
+                const urTitle = getZikrUrduTitle(item.id, item.title);
                 return (
                   <div key={item.id} className="surah-card-wrap">
                     <button
@@ -1005,8 +1032,10 @@ export function DuasPage() {
                       className="surah-card-btn"
                       onClick={() => openDua(item.id)}
                     >
-                      <div className="surah-card-inner">
-                        <span className="surah-card-english">{item.title}</span>
+                      <div className="surah-card-inner surah-card-inner-rtl">
+                        <span className="surah-card-urdu-title" dir="rtl">
+                          {urTitle}
+                        </span>
                       </div>
                     </button>
                     <button
@@ -1015,13 +1044,13 @@ export function DuasPage() {
                       onClick={() =>
                         toggleFavoriteDua({
                           id: item.id,
-                          title: item.title,
+                          title: urTitle,
                         })
                       }
                       aria-label={
                         fav
-                          ? `Remove ${item.title} from Favorites`
-                          : `Add ${item.title} to Favorites`
+                          ? `Remove ${urTitle} from Favorites`
+                          : `Add ${urTitle} to Favorites`
                       }
                     >
                       {fav ? "♥" : "♡"}
@@ -1035,14 +1064,15 @@ export function DuasPage() {
 
         {query.trim().length >= 2 && searchResults.length > 0 && (
           <section className="dua-extra-results" aria-label="More results">
-            <h2 className="section-heading">
+            <h2 className="section-heading" dir="rtl">
               {loadingIndex
-                ? "Searching full library…"
-                : `More Matching Results (${searchResults.length})`}
+                ? "تلاش جاری ہے…"
+                : `مزید نتائج (${searchResults.length})`}
             </h2>
             <div className="surah-grid">
               {searchResults.map((item) => {
                 const fav = isDuaFavorite(item.id);
+                const urTitle = getZikrUrduTitle(item.id, item.title);
                 return (
                   <div key={item.id} className="surah-card-wrap">
                     <button
@@ -1050,8 +1080,10 @@ export function DuasPage() {
                       className="surah-card-btn"
                       onClick={() => openDua(item.id)}
                     >
-                      <div className="surah-card-inner">
-                        <span className="surah-card-english">{item.title}</span>
+                      <div className="surah-card-inner surah-card-inner-rtl">
+                        <span className="surah-card-urdu-title" dir="rtl">
+                          {urTitle}
+                        </span>
                       </div>
                     </button>
                     <button
@@ -1060,13 +1092,13 @@ export function DuasPage() {
                       onClick={() =>
                         toggleFavoriteDua({
                           id: item.id,
-                          title: item.title,
+                          title: urTitle,
                         })
                       }
                       aria-label={
                         fav
-                          ? `Remove ${item.title} from Favorites`
-                          : `Add ${item.title} to Favorites`
+                          ? `Remove ${urTitle} from Favorites`
+                          : `Add ${urTitle} to Favorites`
                       }
                     >
                       {fav ? "♥" : "♡"}

@@ -1,1 +1,1176 @@
-[{"id":"A10","title":"6: Al-An'am الأنعام"},{"id":"A100","title":"96: Al-'Alaq العلق"},{"id":"A101","title":"97: Al-Qadr القدر"},{"id":"A102","title":"98: Al-Bayyinah البينة"},{"id":"A103","title":"99: Az-Zalzalah الزلزلة"},{"id":"A104","title":"100: Al-'Adiyat العاديات"},{"id":"A105","title":"101: Al-Qari'ah القارعة"},{"id":"A106","title":"102: At-Takathur التكاثر"},{"id":"A107","title":"103: Al-'Asr العصر"},{"id":"A108","title":"104: Al-Humazah الهمزة"},{"id":"A109","title":"105: Al-Fil الفيل"},{"id":"A11","title":"7: Al-A'raf الأعراف"},{"id":"A110","title":"106: Quraysh قريش"},{"id":"A111","title":"107: Al-Ma'un الماعون"},{"id":"A112","title":"108: Al-Kawthar الكوثر"},{"id":"A113","title":"109: Al-Kafirun الكافرون"},{"id":"A114","title":"110: An-Nasr النصر"},{"id":"A115","title":"111: Al-Masad المسد"},{"id":"A116","title":"112: Al-Ikhlas الإخلاص"},{"id":"A117","title":"113: Al-Falaq الفلق"},{"id":"A118","title":"114: An-Nas الناس"},{"id":"A12","title":"8: Al-Anfal الأنفال"},{"id":"A13","title":"9: At-Tawbah التوبة"},{"id":"A14","title":"10: Yunus يونس"},{"id":"A15","title":"11: Hud هود"},{"id":"A16","title":"12: Yusuf يوسف"},{"id":"A17","title":"13: Ar-Ra'd الرعد"},{"id":"A18","title":"14: Ibrahim ابراهيم"},{"id":"A19","title":"15: Al-Hijr الحجر"},{"id":"A2","title":"Dua after Reciting the Holy Quran"},{"id":"A20","title":"16: An-Nahl النحل"},{"id":"A21","title":"17: Al-Isra الإسراء"},{"id":"A22","title":"18: Al-Kahf الكهف"},{"id":"A23","title":"19: Maryam مريم"},{"id":"A24","title":"20: Ta-Ha طه"},{"id":"A25","title":"21: Al-Anbiya الأنبياء"},{"id":"A26","title":"22: Al-Hajj الحج"},{"id":"A27","title":"23: Al-Mu'minun المؤمنون"},{"id":"A28","title":"24: An-Nur النور"},{"id":"A29","title":"25: Al-Furqan الفرقان"},{"id":"A3","title":"Dua Khatm al-Quran"},{"id":"A30","title":"26: Ash-Shu'ara الشعراء"},{"id":"A31","title":"27: An-Naml النمل"},{"id":"A32","title":"28: Al-Qasas القصص"},{"id":"A33","title":"29: Al-'Ankabut العنكبوت"},{"id":"A34","title":"30: Ar-Rum الروم"},{"id":"A35","title":"31: Luqman لقمان"},{"id":"A36","title":"32: As-Sajdah السجدة"},{"id":"A37","title":"33: Al-Ahzab الأحزاب"},{"id":"A38","title":"34: Saba سبإ"},{"id":"A39","title":"35: Fatir فاطر"},{"id":"A4","title":"Ayat al-Kursi"},{"id":"A40","title":"36: Ya-Sin يس"},{"id":"A41","title":"37: As-Saffat الصافات"},{"id":"A42","title":"38: Sad ص"},{"id":"A43","title":"39: Az-Zumar الزمر"},{"id":"A44","title":"40: Ghafir غافر"},{"id":"A45","title":"41: Fussilat فصلت"},{"id":"A46","title":"42: Ash-Shura الشورى"},{"id":"A47","title":"43: Az-Zukhruf الزخرف"},{"id":"A48","title":"44: Ad-Dukhan الدخان"},{"id":"A49","title":"45: Al-Jathiyah الجاثية"},{"id":"A5","title":"1: Al-Fatihah الفاتحة"},{"id":"A50","title":"46: Al-Ahqaf الأحقاف"},{"id":"A51","title":"47: Muhammad محمد"},{"id":"A52","title":"48: Al-Fath الفتح"},{"id":"A53","title":"49: Al-Hujurat الحجرات"},{"id":"A54","title":"50: Qaf ق"},{"id":"A55","title":"51: Adh-Dhariyat الذاريات"},{"id":"A56","title":"52: At-Tur الطور"},{"id":"A57","title":"53: An-Najm النجم"},{"id":"A58","title":"54: Al-Qamar القمر"},{"id":"A59","title":"55: Ar-Rahman الرحمن"},{"id":"A6","title":"2: Al-Baqarah البقرة"},{"id":"A60","title":"56: Al-Waqi'ah الواقعة"},{"id":"A61","title":"57: Al-Hadid الحديد"},{"id":"A62","title":"58: Al-Mujadilah المجادلة"},{"id":"A63","title":"59: Al-Hashr الحشر"},{"id":"A64","title":"60: Al-Mumtahanah الممتحنة"},{"id":"A65","title":"61: As-Saff الصف"},{"id":"A66","title":"62: Al-Jumu'ah الجمعة"},{"id":"A67","title":"63: Al-Munafiqun المنافقون"},{"id":"A68","title":"64: At-Taghabun التغابن"},{"id":"A69","title":"65: At-Talaq الطلاق"},{"id":"A7","title":"3: Aal-e-Imran آل عمران"},{"id":"A70","title":"66: At-Tahrim التحريم"},{"id":"A71","title":"67: Al-Mulk الملك"},{"id":"A72","title":"68: Al-Qalam القلم"},{"id":"A73","title":"69: Al-Haqqah الحاقة"},{"id":"A74","title":"70: Al-Ma'arij المعارج"},{"id":"A75","title":"71: Nuh نوح"},{"id":"A76","title":"72: Al-Jinn الجن"},{"id":"A77","title":"73: Al-Muzzammil المزمل"},{"id":"A78","title":"74: Al-Muddaththir المدثر"},{"id":"A79","title":"75: Al-Qiyamah القيامة"},{"id":"A8","title":"4: An-Nisa النساء"},{"id":"A80","title":"76: Al-Insan الانسان"},{"id":"A81","title":"77: Al-Mursalat المرسلات"},{"id":"A82","title":"78: An-Naba النبإ"},{"id":"A83","title":"79: An-Nazi'at النازعات"},{"id":"A84","title":"80: 'Abasa عبس"},{"id":"A85","title":"81: At-Takwir التكوير"},{"id":"A86","title":"82: Al-Infitar الإنفطار"},{"id":"A87","title":"83: Al-Mutaffifin المطففين"},{"id":"A88","title":"84: Al-Inshiqaq الإنشقاق"},{"id":"A89","title":"85: Al-Buruj البروج"},{"id":"A9","title":"5: Al-Ma'idah المائدة"},{"id":"A90","title":"86: At-Tariq الطارق"},{"id":"A91","title":"87: Al-A'la الأعلى"},{"id":"A92","title":"88: Al-Ghashiyah الغاشية"},{"id":"A93","title":"89: Al-Fajr الفجر"},{"id":"A94","title":"90: Al-Balad البلد"},{"id":"A95","title":"91: Ash-Shams الشمس"},{"id":"A96","title":"92: Al-Layl الليل"},{"id":"A97","title":"93: Ad-Duha الضحى"},{"id":"A98","title":"94: Ash-Sharh الشرح"},{"id":"A99","title":"95: At-Tin التين"},{"id":"AA1","title":"Holy Prophet (s.a.w.a.)'s Sermon in the Holy Month of Ramazan"},{"id":"AA10","title":"Dua Iftitah"},{"id":"AA11","title":"Dua Baha - Ramazan Suhoor Dawn"},{"id":"AA12","title":"Dua Abu Hamza Thumali"},{"id":"AA13","title":"Ya Uddati - Ramazan"},{"id":"AA14","title":"Dua Sahar يَامَفْزَعِيْ عِنْدَ كُرْبَتِي"},{"id":"AA15","title":"Aamal & Duas to be Recited Every Night of Ramazan"},{"id":"AA16","title":"Aamal of Sahar in the Holy Month of Ramazan"},{"id":"AA17","title":"Tasbeehat at the Time of Sahar"},{"id":"AA18","title":"Aamal & Duas for the Days of Ramazan"},{"id":"AA19","title":"Tasbeehat & Salawat for Every Day in Ramazan"},{"id":"AA2","title":"Recitation of the Holy Quran in Ramazan"},{"id":"AA20","title":"First Night of Ramazan"},{"id":"AA21","title":"Sahifa Sajjadiya 43: Sighting the New Moon"},{"id":"AA22","title":"Other Aamal of the First Night"},{"id":"AA23","title":"The 1st Day of Ramazan"},{"id":"AA25","title":"The 13th Night of Ramazan"},{"id":"AA26","title":"The 15th Night of Ramazan"},{"id":"AA27","title":"The 17th Night of Ramazan"},{"id":"AA29","title":"Common Aamal at Each of the Three Qadr Nights"},{"id":"AA3","title":"Aamal to be Performed Only During the Night"},{"id":"AA30","title":"19th Night of Ramazan"},{"id":"AA31","title":"Aamal of the 21st Night of Ramazan"},{"id":"AA32","title":"Aamal of the Last Ten Nights of Ramazan"},{"id":"AA33","title":"Dua on the 22nd Night of Ramazan"},{"id":"AA34","title":"23rd Night of Ramazan"},{"id":"AA35","title":"Dua for the 23rd Night of Ramazan"},{"id":"AA37","title":"Dua for the 25th Night of Ramazan"},{"id":"AA38","title":"Dua for the 26th Night of Ramazan"},{"id":"AA39","title":"27th Night of Ramazan"},{"id":"AA4","title":"One Thousand Unit Prayers"},{"id":"AA40","title":"Dua for the 27th Night of Ramazan"},{"id":"AA43","title":"Last Night of Ramazan"},{"id":"AA46","title":"Prayers for the Nights of Ramazan"},{"id":"AA47","title":"Farewell Prayer of Ramazan"},{"id":"AA48","title":"Sahifa Sajjadiya 44: Welcoming Ramazan"},{"id":"AA49","title":"Sahifa Sajjadiya 45: Farewell to Ramazan"},{"id":"AA5","title":"Duas after Every Obligatory Prayer"},{"id":"AA9","title":"Dua Hajj - Ramazan"},{"id":"AA~Z8","title":"Everyday Short Duas in the Month of Ramazan"},{"id":"AB1","title":"Dhul Qa'dah - Sunday Namaz"},{"id":"AB2","title":"11th, 15th & 23rd of Dhul Qa'dah"},{"id":"AB3","title":"Night & Day of 25th Dhul Qa'dah (The Spreading of the Earth)"},{"id":"AC1","title":"Ziyarat on the Day of Ghadir"},{"id":"AC10","title":"Aamal of the Night of Arafah"},{"id":"AC11","title":"Aamal of the Day of Arafah (9th Dhul Hijjah)"},{"id":"AC12","title":"Dua of Imam Husayn (a.s.) on the Day of Arafah"},{"id":"AC13","title":"Ziyarat Jamia of the 14 Masumeen (a.s.) - Especially on the Day of Arafah"},{"id":"AC14","title":"The Night of Eid al-Adha (Qurban)"},{"id":"AC15","title":"The Day of Eid al-Adha (Qurban)"},{"id":"AC17","title":"Aamal of the Night of Eid al-Ghadir"},{"id":"AC18","title":"Aamal of the Day of Eid al-Ghadir"},{"id":"AC2","title":"Another Ziyarat on the Day of Ghadir"},{"id":"AC20","title":"Sigha of Brotherhood (Ukhuwwat) on the Day of Ghadir"},{"id":"AC21","title":"The Day of Mubahala"},{"id":"AC22","title":"The Twenty-Fifth of Dhul Hijjah"},{"id":"AC23","title":"The Last Day of Dhul Hijjah"},{"id":"AC3","title":"Ziyarat on the Days of Eid al-Fitr and Eid al-Adha"},{"id":"G75","title":"Ziyarat on the Day of Arafah"},{"id":"AC5","title":"First Ten Days of Dhul Hijjah"},{"id":"AC6","title":"Salat of وَ وَاعَدْنَا"},{"id":"AC7","title":"1st Day of Dhul Hijjah"},{"id":"AD2","title":"Prayers & Duas of the Night of Eid al-Fitr"},{"id":"AD3","title":"Aamal for the Day of Eid al-Fitr"},{"id":"AD4","title":"Eid Prayer"},{"id":"AE17","title":"Ziyarat of Abd al-Azim al-Hasani"},{"id":"AE3","title":"Ziyarat of Imam Ali al-Reza (a.s.) — Mashhad (All Forms)"},{"id":"AF~AG3","title":"Karbala al-Muqaddasah"},{"id":"AF~AH4","title":"Kazimayn"},{"id":"AF~AI2","title":"Kufa"},{"id":"AF~AJ6","title":"Mada'in"},{"id":"AF~AK1","title":"Najaf al-Ashraf"},{"id":"AF~AL7","title":"Samarra"},{"id":"AF~AN8","title":"Balad"},{"id":"AG1","title":"Merits of Visiting Imam Husayn (a.s.)"},{"id":"AG14","title":"Ziyarat Warith — Karbala"},{"id":"AG18","title":"Ziyarat of Hazrat Abbas (a.s.) — Karbala"},{"id":"AG19","title":"Stature and Position of al-Abbas (a.s.)"},{"id":"AG2","title":"Etiquettes to be Observed During the Journey to Imam Husayn (a.s.)'s Tomb and Inside His Holy Shrine"},{"id":"AG21","title":"Merits and Etiquettes of the Soil (Turbah) of Imam Husayn (a.s.)"},{"id":"AG5","title":"Post-Ziyarat Prayers, Dua & Salawat — Karbala"},{"id":"AG6","title":"Bidding Farewell (Wida) to Imam Husayn (a.s.) — Karbala"},{"id":"AG8","title":"Ziyarat of Imam Husayn (a.s.) — Karbala (All 6 General Forms)"},{"id":"AH2","title":"Ziyarat of Imam Musa al-Kazim (a.s.) — Kazimayn"},{"id":"AH4","title":"Salawat Upon Imam Musa al-Kazim (a.s.) — Kazimayn"},{"id":"AH5","title":"Ziyarat of Imam Muhammad al-Jawad (a.s.) — Kazimayn"},{"id":"AH7","title":"Invocation of Blessings Upon Imam al-Jawad (a.s.) — Kazimayn"},{"id":"AH9","title":"Ziyarat Common to Imam al-Kazim & Imam al-Jawad (a.s.) — Kazimayn"},{"id":"H17","title":"The Whispered Prayer (Munajat) of Amir al-Mu'minin (a.s.)"},{"id":"AI11","title":"Devotional Acts at Imam al-Sadiq's Bench — Masjid al-Kufah"},{"id":"AI12","title":"Prayer for Fulfillment of Desires at Masjid al-Kufah"},{"id":"AI15","title":"Recommended Acts (Aamal) of Masjid al-Sahlah"},{"id":"AI16","title":"Recommended Acts (Aamal) of Masjid Zayd"},{"id":"AI18","title":"Ziyarat of Maytham al-Tammar (r.a.)"},{"id":"AI3","title":"Recommended Acts (Aamal) of Masjid al-Kufah"},{"id":"AI4","title":"Acts at the Seat of Judgement (Dikkat al-Qadha) & Place of the Wash-Tub — Masjid al-Kufah"},{"id":"AI5","title":"Prayers & Supplications at the Centre of Masjid al-Kufah"},{"id":"AJ2","title":"Ziyarat of Salman al-Farsi (r.a.) — Mada'in"},{"id":"AJ3","title":"Prayer at Taq Kasra — Mada'in"},{"id":"AK13","title":"Seventh Ziyarat"},{"id":"AK15","title":"Bidding Farewell to Imam Ali (a.s.) — Najaf"},{"id":"AK17","title":"Ziyarat of Imam Ali (a.s.) on the Prophet's (s.a.w.a.) Birthday — Najaf"},{"id":"AK19","title":"Ziyarat of Imam Ali (a.s.) on the Mab'ath — Najaf"},{"id":"AK4","title":"Rites on the Way to the Shrine of Imam Ali (a.s.) and Permission to Enter — Najaf"},{"id":"AK5","title":"Ziyarat of Imam Ali (a.s.) — Najaf (All Forms)"},{"id":"AK6","title":"Duas After Ziyarat of Imam Ali (a.s.) & After Nafilah — Najaf"},{"id":"AK7","title":"Ziyarat of the Head of Imam Husayn (a.s.) — At Imam Ali’s Shrine, Najaf"},{"id":"AK8","title":"Second Ziyarat; Ziyarat Aminullah (The Trustee of Allah)"},{"id":"AL1","title":"Combined Ziyarat of Imam Ali al-Naqi & Imam al-Hasan al-Askari — Samarra"},{"id":"AL11","title":"Ziyarat at the Holy Sardab (Occultation Cellar) — Samarra"},{"id":"G1","title":"Ziyarat Aal-e-Yasin"},{"id":"G5","title":"Ziyarat al-Haqq al-Jadid"},{"id":"AL15","title":"Salawat upon Imam al-Mahdi (a.t.f.s.) — Sardab, Samarra"},{"id":"AL17","title":"Ziyarat of Imam al-Mahdi (a.t.f.s.) after the Fajr Prayer (Allahumma Balligh)"},{"id":"E18","title":"Dua Ahad"},{"id":"AL5","title":"Ziyarat of Imam Ali al-Naqi al-Hadi (a.s.) — Samarra"},{"id":"AL6","title":"Ziyarat of Imam al-Hasan al-Askari (a.s.) — Samarra"},{"id":"AL7","title":"Bidding Farewell to the Two Imams (Naqi & Askari) — Samarra"},{"id":"AL8","title":"Ziyarat of Lady Narjis (s.a.), Mother of Imam al-Mahdi (a.t.f.s.) — Samarra"},{"id":"AL9","title":"Ziyarat of Lady Hakimah (s.a.), Daughter of Imam al-Jawad (a.s.) — Samarra"},{"id":"AM3","title":"Ziyarat of the Four Deputies of Imam al-Mahdi (a.t.f.s.)"},{"id":"AN1","title":"Ziyarat of Sayyid Muhammad, Son of Imam Ali al-Hadi (a.s.) — Balad"},{"id":"AP2","title":"Method of Ziyarat of the Holy Prophet (s.a.w.a.) in Madinah"},{"id":"AP4","title":"Ziyarat of Lady Fatimah al-Zahra (s.a.)"},{"id":"AP5","title":"Ziyarat of the Holy Prophet (s.a.w.a.) from a Distance"},{"id":"AP8","title":"Ziyarat of the Imams of al-Baqi (a.s.)"},{"id":"AP12","title":"Recommended Acts (Aamal) in Madinah and Its Mosques"},{"id":"AP15","title":"Ziyarat of Abbas ibn Abd al-Muttalib, Uncle of the Holy Prophet (s.a.w.a.)"},{"id":"AP16","title":"Ziyarat of Aqil ibn Abi Talib and Abdullah ibn Ja'far (r.a.)"},{"id":"AP17","title":"Ziyarat of the Wives of the Holy Prophet (s.a.w.a.)"},{"id":"AP18","title":"Ziyarat of the Daughters of the Holy Prophet (s.a.w.a.)"},{"id":"AP19","title":"Ziyarat of Safiyyah and Atikah, Aunts of the Holy Prophet (s.a.w.a.)"},{"id":"AP20","title":"Ziyarat of Isma'il, Son of Imam Ja'far al-Sadiq (a.s.)"},{"id":"AP21","title":"Ziyarat of Halimah al-Sa'diyyah (r.a.), Foster Mother of the Holy Prophet (s.a.w.a.)"},{"id":"AQ2","title":"Ziyarat of Hamzah (a.s.) and the Martyrs of Uhud"},{"id":"AQ5","title":"Ziyarat of Lady Khadijah al-Kubra (s.a.)"},{"id":"AQ6","title":"Ziyarat of Abd Manaf, Forefather of the Holy Prophet (s.a.w.a.)"},{"id":"AQ7","title":"Ziyarat of Qasim, Son of the Holy Prophet (s.a.w.a.)"},{"id":"AQ8","title":"Ziyarat of Prophet Isma'il (a.s.), Lady Hajar (s.a.) and the Prophets Buried in the Hijr"},{"id":"AS1","title":"Sahifa Sajjadiya 1: In Praise of Allah"},{"id":"AS10","title":"Sahifa Sajjadiya 10: Seeking Asylum with Allah"},{"id":"AS11","title":"Sahifa Sajjadiya 11: For Good Outcomes"},{"id":"AS12","title":"Sahifa Sajjadiya 12: Confession and Repentance"},{"id":"AS13","title":"Sahifa Sajjadiya 13: Seeking Needs from Allah"},{"id":"AS14","title":"Sahifa Sajjadiya 14: When Wronged"},{"id":"AS15","title":"Sahifa Sajjadiya 15: When Sick"},{"id":"AS16","title":"Sahifa Sajjadiya 16: Asking Release from Sins"},{"id":"AS17","title":"Sahifa Sajjadiya 17: Seeking Refuge from Satan"},{"id":"AS18","title":"Sahifa Sajjadiya 18: When Perils Are Repelled"},{"id":"AS19","title":"Sahifa Sajjadiya 19: Asking for Rain in a Drought"},{"id":"AS2","title":"Sahifa Sajjadiya 2: Blessings upon Muhammad and His Household"},{"id":"AS20","title":"Sahifa Sajjadiya 20: Makarim al-Akhlaq (Noble Moral Traits)"},{"id":"AS21","title":"Sahifa Sajjadiya 21: In Sorrow"},{"id":"AS22","title":"Sahifa Sajjadiya 22: In Hardship"},{"id":"AS23","title":"Sahifa Sajjadiya 23: For Well-Being"},{"id":"AS24","title":"Sahifa Sajjadiya 24: For Parents"},{"id":"AS25","title":"Sahifa Sajjadiya 25: For Children"},{"id":"AS26","title":"Sahifa Sajjadiya 26: For Neighbors and Friends"},{"id":"AS27","title":"Sahifa Sajjadiya 27: For the Defenders of the Frontiers"},{"id":"AS28","title":"Sahifa Sajjadiya 28: Fleeing to Allah"},{"id":"AS29","title":"Sahifa Sajjadiya 29: When Provision Is Tight"},{"id":"AS3","title":"Sahifa Sajjadiya 3: Blessings upon the Bearers of the Throne"},{"id":"AS30","title":"Sahifa Sajjadiya 30: For Help in Repaying Debts"},{"id":"AS31","title":"Sahifa Sajjadiya 31: Repentance (Dua al-Tawbah)"},{"id":"AS32","title":"Sahifa Sajjadiya 32: After the Night Prayer"},{"id":"AS33","title":"Sahifa Sajjadiya 33: Asking for the Best (Istikhara)"},{"id":"AS34","title":"Sahifa Sajjadiya 34: When Afflicted"},{"id":"AS35","title":"Sahifa Sajjadiya 35: Contentment with the Decree"},{"id":"AS36","title":"Sahifa Sajjadiya 36: Upon Hearing Thunder"},{"id":"AS37","title":"Sahifa Sajjadiya 37: Giving Thanks"},{"id":"AS38","title":"Sahifa Sajjadiya 38: Asking Pardon for Wronging Others"},{"id":"AS39","title":"Sahifa Sajjadiya 39: Seeking Pardon and Mercy"},{"id":"AS4","title":"Sahifa Sajjadiya 4: Blessings upon the Attesters to the Messengers"},{"id":"AS40","title":"Sahifa Sajjadiya 40: When Death Is Mentioned"},{"id":"AS41","title":"Sahifa Sajjadiya 41: Asking for Covering and Protection"},{"id":"AS42","title":"Sahifa Sajjadiya 42: On Completing the Quran"},{"id":"AA21","title":"Sahifa Sajjadiya 43: Sighting the New Moon"},{"id":"AA48","title":"Sahifa Sajjadiya 44: Welcoming Ramazan"},{"id":"AA49","title":"Sahifa Sajjadiya 45: Farewell to Ramazan"},{"id":"AS46","title":"Sahifa Sajjadiya 46: Eid al-Fitr and Friday"},{"id":"AS47","title":"Sahifa Sajjadiya 47: Day of Arafah"},{"id":"AS48","title":"Sahifa Sajjadiya 48: Eid al-Adha and Friday"},{"id":"AS49","title":"Sahifa Sajjadiya 49: Repelling Enemies"},{"id":"AS5","title":"Sahifa Sajjadiya 5: For Himself and Those in His Care"},{"id":"AS50","title":"Sahifa Sajjadiya 50: In Fear"},{"id":"AS51","title":"Sahifa Sajjadiya 51: Pleading and Humility"},{"id":"AS52","title":"Sahifa Sajjadiya 52: Imploring Allah"},{"id":"AS53","title":"Sahifa Sajjadiya 53: Humbling Himself before Allah"},{"id":"AS54","title":"Sahifa Sajjadiya 54: For the Removal of Worries"},{"id":"AS6","title":"Sahifa Sajjadiya 6: Morning and Evening"},{"id":"E9","title":"Dua Amaan (The Supplication for Security)"},{"id":"AS8","title":"Sahifa Sajjadiya 8: Seeking Refuge"},{"id":"AS9","title":"Sahifa Sajjadiya 9: Yearning for Forgiveness"},{"id":"B3","title":"Etiquettes of Ziyarat"},{"id":"B6","title":"Izn-e-Dukhool (Permission to Enter)"},{"id":"B~AE7","title":"Iran"},{"id":"B~AF8","title":"Iraq"},{"id":"C15","title":"General Aamal of Each Month"},{"id":"C16","title":"Aamal of the Day of Nowruz"},{"id":"C~AA5","title":"Month of Ramazan"},{"id":"C~AB7","title":"Dhul Qa'dah"},{"id":"C~AC8","title":"Dhul Hijjah"},{"id":"C~AD6","title":"Shawwal"},{"id":"C~R9","title":"Muharram"},{"id":"C~S10","title":"Safar"},{"id":"C~V13","title":"Jumada al-Awwal"},{"id":"C~X3","title":"Rajab"},{"id":"C~Y4","title":"Shaban"},{"id":"D1","title":"General Taqibaat"},{"id":"D10","title":"Taqibaat of Namaz-e-Isha"},{"id":"D12","title":"Dua after Namaz for Seeking Sustenance"},{"id":"E156","title":"Dua for Imam al-Mahdi (a.t.f.s.) after Asr"},{"id":"D2","title":"Dua to be Recited after Namaz-e-Fajr"},{"id":"D3","title":"Taqibaat of Namaz-e-Fajr"},{"id":"D4","title":"Nafilah of Fajr - The Supererogatory Dawn Prayer"},{"id":"D5","title":"Taqibaat of Namaz-e-Zuhr"},{"id":"D6","title":"Nafilah of Zuhr"},{"id":"D7","title":"Taqibaat of Namaz-e-Asr"},{"id":"D8","title":"Nafilah of Asr"},{"id":"D9","title":"Taqibaat of Namaz-e-Maghrib"},{"id":"E1","title":"Dua Istighatha الکامل التام"},{"id":"E10","title":"Dua Asharat"},{"id":"E100","title":"Dua of Exaltation"},{"id":"E101","title":"Dua of Imam Husayn (a.s.) on the Day of Ashura بِحَقِّ يٰسٓ وَالْقُرْاٰنِ الْحَكِيْمِ"},{"id":"E102","title":"Duas & Aamal for Healing the Sick"},{"id":"E103","title":"Duas in Prostration (Sajdah)"},{"id":"E104","title":"Dua of Takbir"},{"id":"E105","title":"Dua of Noon (Zuhr)"},{"id":"E107","title":"Dua Taught by Jibraeel to the Holy Prophet (s.a.w.a.)"},{"id":"E108","title":"Dua to Remember the Things that Satan Makes You Forget"},{"id":"E109","title":"Dua When Intending to Leave the Mosque"},{"id":"E11","title":"Dua Yastasheer"},{"id":"E110","title":"Dua When Someone Sees the Dead"},{"id":"E111","title":"Dua When You See a Diseased or Disabled Person"},{"id":"E112","title":"Duas at Daybreak and Sunset"},{"id":"E113","title":"Everyday Supplications"},{"id":"E114","title":"Hirz of Imam Zayn al-Abidin (a.s.)"},{"id":"E115","title":"Imam al-Baqir (a.s.)'s Dua"},{"id":"E116","title":"Imam al-Hasan (a.s.)'s Supplication"},{"id":"E117","title":"Imam al-Husayn (a.s.)'s Supplication"},{"id":"E119","title":"Imam al-Baqir (a.s.)'s Supplication"},{"id":"E12","title":"Dua of Imam al-Mahdi (a.t.f.s.) اَللّٰهُمَّ ادْفَعْ عَنْ وَلِيِّكَ..."},{"id":"E120","title":"Imam al-Sadiq (a.s.)'s Supplication"},{"id":"E121","title":"Imam al-Kazim (a.s.)'s Supplication"},{"id":"E122","title":"Imam al-Reza (a.s.)'s Supplication"},{"id":"E123","title":"Imam al-Jawad (a.s.)'s Supplication"},{"id":"E124","title":"Imam al-Hadi (a.s.)'s Supplication"},{"id":"E125","title":"Imam al-Askari (a.s.)'s Supplication"},{"id":"E126","title":"Imam al-Mahdi (a.t.f.s.)'s Supplication"},{"id":"E128","title":"Salawat upon the Holy Prophet (s.a.w.a.)"},{"id":"E129","title":"Salawat upon Amir al-Mu'minin (a.s.)"},{"id":"E13","title":"Dua Saifi Saghir (Dua Qamoos)"},{"id":"E130","title":"Salawat upon Lady Fatimah (s.a.)"},{"id":"E131","title":"Salawat upon Imam al-Hasan and Imam al-Husayn (a.s.)"},{"id":"E132","title":"Salawat upon Imam Zayn al-Abidin (a.s.)"},{"id":"E133","title":"Salawat upon Imam al-Baqir (a.s.)"},{"id":"E134","title":"Salawat upon Imam al-Sadiq (a.s.)"},{"id":"E135","title":"Salawat upon Imam al-Kazim (a.s.)"},{"id":"E136","title":"Salawat upon Imam al-Reza (a.s.)"},{"id":"E14","title":"Hadith al-Kisa"},{"id":"E140","title":"Salawat upon the Awaited Imam (a.t.f.s.)"},{"id":"E141","title":"Istighfar-e-Maujiz-e-Aasaa"},{"id":"E142","title":"Merits of Reciting the Dua اعددت لکل هول"},{"id":"E143","title":"Prayer for Fulfillment of Desires"},{"id":"E144","title":"Salawat of Abul Hasan al-Zarrab al-Isfahani"},{"id":"E146","title":"Supplications at Sunrise & Sunset"},{"id":"E147","title":"Supplications for Healing"},{"id":"E149","title":"The Holy Infallibles and the Days of the Week"},{"id":"E15","title":"Dua Hazeen"},{"id":"E150","title":"The Holy Prophet (s.a.w.a.)'s Dua"},{"id":"E152","title":"True Incident of Fulfillment of Desires"},{"id":"E153","title":"Dua Noor Kabir"},{"id":"E154","title":"Dua Ihtijab (The Supplication of Concealment)"},{"id":"E155","title":"Dua Marifat - Allahumma Arrifni"},{"id":"E156","title":"Dua for Imam al-Mahdi (a.t.f.s.) after Asr"},{"id":"A4","title":"Ayat al-Kursi"},{"id":"A2","title":"Dua after Reciting the Holy Quran"},{"id":"A3","title":"Dua Khatm al-Quran"},{"id":"E16","title":"Dua during the Occultation of Imam al-Mahdi (a.t.f.s.) - Short اَللّٰهُمَّ عَرِّفْنِىْ نَفْسَكَ"},{"id":"E17","title":"Dua during the Occultation of Imam al-Mahdi (a.t.f.s.) - Long اَللّٰهُمَّ عَرِّفْنِيْ نَفْسَكَ"},{"id":"E18","title":"Dua Ahad"},{"id":"E19","title":"Dua Faraj اَللّٰهُمَّ كُنْ لِوَلِيِّكَ"},{"id":"E2","title":"Ayat Ism-e-Azam - The Verses of the Greatest Name"},{"id":"E20","title":"Dua Faraj - Ilahi Azumal Bala اِلٰهِيْ عَظُمَ الْبَلَاۤءُ"},{"id":"E21","title":"Dua Ghariq"},{"id":"E22","title":"Dua Hifz al-Iman رَضِيْتُ بِاللّٰهِ رَبًّا"},{"id":"E23","title":"Dua Hifz al-Iman (Another)"},{"id":"E24","title":"Dua Tawassul"},{"id":"E25","title":"Another Dua Tawassul"},{"id":"E26","title":"Dua Simat"},{"id":"E27","title":"Dua Mashlool"},{"id":"E28","title":"Dua Mujeer"},{"id":"E29","title":"Dua Jawshan Kabir"},{"id":"E3","title":"Dua Aliyat al-Madhamin - Dua to be Recited after the Ziyarat of Every Masoom (a.s.)"},{"id":"E30","title":"Dua Jawshan Saghir"},{"id":"E31","title":"Dua Kumayl"},{"id":"E32","title":"Dua Ne'mul Badal"},{"id":"E33","title":"Dua Noor"},{"id":"E34","title":"Dua Nudba"},{"id":"E35","title":"Dua Sabah"},{"id":"E36","title":"Dua Sad Subhan (Dua Sahifa)"},{"id":"E37","title":"Dua Sanamay Quraish"},{"id":"E38","title":"Dua Faraj (Release from Grief) يَا عِمَادَ مَنْ لَا عِمَادَ لَهُ"},{"id":"E39","title":"Dua for Ailments and Illnesses"},{"id":"E4","title":"Dua Adeela"},{"id":"E41","title":"Dua for Fending Off Distress, Grief, and Fear"},{"id":"E42","title":"Selected Supplications of the Imams (a.s.)"},{"id":"E43","title":"Dua for Getting a Male Child"},{"id":"E44","title":"Dua for Glorifying Allah (s.w.t.)"},{"id":"E45","title":"Dua for Immediate Fulfillment"},{"id":"E46","title":"Dua for Istikhara from the Holy Quran"},{"id":"E5","title":"Dua al-Hujjah اِلٰهِيْ بِحَقِّ مَنْ نَاجَاكَ"},{"id":"E51","title":"Dua for Protection of Valuables and Precious Things (that are Concealed)"},{"id":"E52","title":"Dua for Rejuvenating the Hearts"},{"id":"E54","title":"Dua for Relief from Poverty & Ailments"},{"id":"E55","title":"Dua for Repaying Debts"},{"id":"E57","title":"Dua for Repayment of Debts 1"},{"id":"E58","title":"Dua for Repelling the Evil of Iblis"},{"id":"E59","title":"Dua for Restoration of Health"},{"id":"E6","title":"Dua al-Mahdi (a.t.f.s.) اللهم ارزقنا توفیق الطاعه"},{"id":"E60","title":"Dua for Safety from All Beasts, Evils of Satan, Thieves & Demons"},{"id":"E61","title":"Dua for Safety from Fire & All Evil Throughout the Day"},{"id":"E62","title":"Dua for Safety from Illness and Ailments"},{"id":"E63","title":"Recommended Daily Recitations"},{"id":"E64","title":"Dua for Sustenance"},{"id":"E65","title":"Dua for the Deceased"},{"id":"E66","title":"Duas for Each Hour of the Day"},{"id":"E67","title":"Dua for the First Hour"},{"id":"E68","title":"Dua for the Second Hour"},{"id":"E69","title":"Dua for the Third Hour"},{"id":"E7","title":"Dua Allahumma Asleh اَللّٰهُمَّ اَصْلِحْ عَبْدَكَ"},{"id":"E70","title":"Dua for the Fourth Hour"},{"id":"E71","title":"Dua for the Fifth Hour"},{"id":"E72","title":"Dua for the Sixth Hour"},{"id":"E73","title":"Dua for the Seventh Hour"},{"id":"E74","title":"Dua for the Eighth Hour"},{"id":"E75","title":"Dua for the Ninth Hour"},{"id":"E76","title":"Dua for the Tenth Hour"},{"id":"E77","title":"Dua for the Eleventh Hour"},{"id":"E78","title":"Dua for the Twelfth Hour"},{"id":"E79","title":"Dua for One Who Wishes to See the Prophet (s.a.w.a.), the Holy Imams (a.s.), One of the Dead or One of His Parents"},{"id":"E8","title":"Dua Alqama"},{"id":"E80","title":"Comprehensive Dua for this World & the Hereafter"},{"id":"E81","title":"Dua & Medicine for Good Memory"},{"id":"E82","title":"An Effective Daily Prayer"},{"id":"E83","title":"Another Dua for Ailing Diseases"},{"id":"E84","title":"Five Duas for Sustenance"},{"id":"E85","title":"A Proven Dua"},{"id":"E86","title":"Dua for Whoever Wants to See His Request in a Dream"},{"id":"E87","title":"Dua in the Mornings and Evenings"},{"id":"E88","title":"Dua Maknoon and its Merits"},{"id":"E89","title":"Dua at Bedtime and at the Time of Waking Up"},{"id":"E9","title":"Dua Amaan (The Supplication for Security)"},{"id":"E90","title":"Dua before and after Ritual Prayers"},{"id":"E91","title":"Dua before Going to Sleep"},{"id":"E92","title":"Dua before Leaving the House"},{"id":"E93","title":"Dua before Reading a Book"},{"id":"E94","title":"Dua between Sunset and Bedtime"},{"id":"E95","title":"Dua Muqatil ibn Sulayman"},{"id":"E96","title":"Dua for Solving Difficulties"},{"id":"E97","title":"Dua for Ailing Diseases"},{"id":"E~AS0","title":"Sahifa Sajjadiya"},{"id":"F10","title":"Namaz-e-Maghfirat-e-Walidain (Forgiveness for Parents)"},{"id":"F11","title":"Namaz of Jafar Tayyar"},{"id":"F12","title":"Namaz-e-Hadiya for the Masumeen (a.s.)"},{"id":"F13","title":"Namaz of the Holy Prophet (s.a.w.a.)"},{"id":"F14","title":"Namaz of Lady Fatimah al-Zahra (s.a.)"},{"id":"F15","title":"Namaz of Imam Ali (a.s.)"},{"id":"F16","title":"Namaz of Imam al-Hasan (a.s.)"},{"id":"F17","title":"Namaz of Imam al-Husayn (a.s.)"},{"id":"F18","title":"Namaz of Imam Zayn al-Abidin (a.s.)"},{"id":"F19","title":"Namaz of Imam al-Baqir (a.s.)"},{"id":"F2","title":"Namaz-e-Shab"},{"id":"F20","title":"Namaz of Imam al-Sadiq (a.s.)"},{"id":"F21","title":"Namaz of Imam al-Kazim (a.s.)"},{"id":"F22","title":"Namaz of Imam al-Reza (a.s.)"},{"id":"F23","title":"Namaz of Imam al-Jawad (a.s.)"},{"id":"F24","title":"Namaz of Imam al-Hadi (a.s.)"},{"id":"F25","title":"Namaz of Imam al-Askari (a.s.)"},{"id":"F26","title":"Namaz of Imam al-Mahdi (a.t.f.s.)"},{"id":"L2","title":"Namaz on Sundays"},{"id":"M2","title":"Namaz on Mondays"},{"id":"N2","title":"Namaz on Tuesdays"},{"id":"F3","title":"Namaz-e-Shab (Short)"},{"id":"O2","title":"Namaz on Wednesdays"},{"id":"Q2","title":"Namaz on Thursdays"},{"id":"J9","title":"Namaz on Fridays"},{"id":"K2","title":"Namaz on Saturdays"},{"id":"F34","title":"Namaz for Fulfillment of Needs (1)"},{"id":"F35","title":"Namaz for Fulfillment of Needs (2)"},{"id":"F36","title":"Namaz for Fulfillment of Needs (3)"},{"id":"F37","title":"Namaz for Fulfillment of Needs (4)"},{"id":"F38","title":"Namaz for Fulfillment of Needs (5)"},{"id":"F39","title":"Namaz for More Sustenance"},{"id":"F4","title":"Namaz-e-Ayat"},{"id":"F40","title":"Another Namaz for More Sustenance"},{"id":"F41","title":"Namaz of Imam al-Mahdi (a.t.f.s.) at the Jamkaran Mosque"},{"id":"F42","title":"Namaz to Dispel Fear of Oppressors"},{"id":"F43","title":"Dua on Seeing a Non-Muslim"},{"id":"F44","title":"Namaz for Fending Off Evil Self Inspirations"},{"id":"F45","title":"Namaz for Forgiveness"},{"id":"F46","title":"Namaz for Gaining Intelligence and Good Memory"},{"id":"F47","title":"Namaz for Seeking (Divine) Help"},{"id":"F48","title":"Namaz for Seeking Allah's Help in the Name of Lady Fatimah (s.a.)"},{"id":"F49","title":"Namaz for Seeking Allah's Help in the Name of the Prophet (s.a.w.a.) and Imam Ali (a.s.)"},{"id":"F5","title":"Namaz-e-Ghufaila"},{"id":"F50","title":"Namaz for Settling Needs"},{"id":"F51","title":"Namaz for Settling the Debts and Saving from Despotic Rulers"},{"id":"F52","title":"Namaz for Settling the Needs"},{"id":"F53","title":"Namaz for Settling Urgent Needs"},{"id":"F54","title":"Namaz for Solving Difficulties"},{"id":"F55","title":"Namaz for Travel"},{"id":"F56","title":"Namaz for the Removal of Difficulties"},{"id":"F57","title":"Duas of the Imams (a.s.) to Ward Off Evil"},{"id":"F6","title":"Namaz-e-Kamila"},{"id":"F60","title":"Namaz of Pardon"},{"id":"F61","title":"Namaz of the Hungry"},{"id":"F62","title":"Namaz of Will"},{"id":"F63","title":"Namaz on Friday Nights and the Night of Eid al-Adha for Fulfillment of Needs"},{"id":"F64","title":"Namaz for Settling of Debts"},{"id":"F65","title":"Namaz of the Bedouin (Salat al-A'rabi)"},{"id":"F7","title":"Namaz-e-Mayyat"},{"id":"F8","title":"Namaz-e-Nawafil"},{"id":"F9","title":"Namaz-e-Wahshat (Namaz for the Night of Burial)"},{"id":"G0~B","title":"Ziyarat of Hijaz, Iran & Iraq"},{"id":"G1","title":"Ziyarat Aal-e-Yasin"},{"id":"G10","title":"Ziyarat Taziyah - Condolence to the Holy Prophet (s.a.w.a.) and His Immaculate Progeny"},{"id":"G11","title":"Ziyarat Nahiya"},{"id":"G12","title":"Ziyarat Jamia Saghira"},{"id":"G13","title":"Ziyarat Jamia Kabira"},{"id":"G14","title":"Ziyarat of Imam Husayn (a.s.) on the Qadr Nights"},{"id":"K3","title":"Ziyarat on Saturday"},{"id":"L3","title":"Sunday - Ziyarat of Amir al-Mu'minin (a.s.)"},{"id":"M3","title":"Monday - Ziyarat of Imam al-Hasan (a.s.)"},{"id":"G2","title":"Ziyarat Aminullah"},{"id":"N3","title":"Tuesday - Ziyarat of Imam Zayn al-Abidin, Imam Muhammad al-Baqir & Imam Jafar al-Sadiq (a.s.)"},{"id":"O3","title":"Wednesday - Ziyarat of Imam Musa al-Kazim, Ali al-Reza, Muhammad al-Taqi & Ali al-Naqi (a.s.)"},{"id":"Q3","title":"Thursday - Ziyarat of Imam Hasan al-Askari (a.s.)"},{"id":"J3","title":"Friday - Ziyarat of Imam al-Mahdi (a.t.f.s.)"},{"id":"G26","title":"Supplications after the Ziyarat"},{"id":"G29","title":"Visiting the Graves of the Faithful Believers"},{"id":"G3","title":"Ziyarat Arbaeen - The 20th of Safar"},{"id":"G30","title":"The Comprehensive Ziyarat of the Imams (a.s.)"},{"id":"G31","title":"Bidding Farewell (Wida) to the Holy Imams (a.s.)"},{"id":"G4","title":"Ziyarat Ashura"},{"id":"G5","title":"Ziyarat al-Haqq al-Jadid"},{"id":"G50","title":"Ziyarat of the Holy Prophet (s.a.w.a.)"},{"id":"G51","title":"Ziyarat of Amir al-Mu'minin Imam Ali (a.s.)"},{"id":"G52","title":"Ziyarat of Lady Fatimah al-Zahra (s.a.)"},{"id":"G53","title":"Ziyarat of Imam Hasan (a.s.)"},{"id":"G54","title":"Ziyarat of Imam Husayn (a.s.)"},{"id":"G55","title":"Ziyarat of Hazrat Ali Akbar (a.s.)"},{"id":"G56","title":"Ziyarat of the Martyrs of Karbala (a.s.)"},{"id":"G57","title":"Ziyarat of Hazrat Abbas (a.s.)"},{"id":"G58","title":"Ziyarat of Habib ibn Mazahir (a.s.)"},{"id":"G59","title":"Ziyarat of Hurr (a.s.)"},{"id":"G6","title":"Ziyarat Warith"},{"id":"G60","title":"Ziyarat of Muslim ibn Aqeel (a.s.)"},{"id":"G61","title":"Ziyarat of Hani ibn Urwah (a.s.)"},{"id":"G62","title":"Ziyarat of the Sons of Muslim ibn Aqeel (a.s.)"},{"id":"G64","title":"Ziyarat of Imam Zayn al-Abidin (a.s.)"},{"id":"G65","title":"Ziyarat of Imam Muhammad al-Baqir (a.s.)"},{"id":"G66","title":"Ziyarat of Imam Jafar al-Sadiq (a.s.)"},{"id":"G67","title":"Ziyarat of Imam Musa al-Kazim (a.s.)"},{"id":"G68","title":"Short Ziyarat of Imam Ali al-Reza (a.s.)"},{"id":"G69","title":"Ziyarat of Imam Muhammad al-Taqi (a.s.)"},{"id":"G7","title":"Ziyarat of Hazrat Abbas (a.s.)"},{"id":"G70","title":"Ziyarat of Imam Ali al-Naqi (a.s.)"},{"id":"G71","title":"Ziyarat of Imam Hasan al-Askari (a.s.)"},{"id":"G72","title":"Ziyarat of Imam-e-Zamana (a.t.f.s.)"},{"id":"G73","title":"Ziyarat of Lady Zainab (s.a.)"},{"id":"G74","title":"Ziyarat of Imam Husayn (a.s.)"},{"id":"G75","title":"Ziyarat of Imam Husayn (a.s.) on the Day of Arafah"},{"id":"G76","title":"Ziyarat after Namaz"},{"id":"G77","title":"Ziyarat of Imam al-Hujjah (a.t.f.s.)"},{"id":"G78","title":"Ziyarat of Lady Masuma (s.a.) of Qom"},{"id":"G79","title":"Ziyarat of Hazrat Abu Talib (a.s.)"},{"id":"G80","title":"Ziyarat of Hazrat Abdul Muttalib (a.s.)"},{"id":"G81","title":"Ziyarat of Lady Umm al-Baneen (s.a.)"},{"id":"G82","title":"Ziyarat of Lady Ruqayya (s.a.) of Damascus"},{"id":"G83","title":"Ziyarat Ashura Ghair Maroofa"},{"id":"AL17","title":"Ziyarat of Imam al-Mahdi (a.t.f.s.) after the Fajr Prayer (Allahumma Balligh)"},{"id":"AC13","title":"Ziyarat Jamia of the 14 Masumeen (a.s.) - Especially on the Day of Arafah"},{"id":"H1","title":"1st Whispered Prayer of the Repenters - Munajat al-Taibeen"},{"id":"H10","title":"10th Whispered Prayer of Those Asking for Mediation - Munajat al-Mutawassileen"},{"id":"H11","title":"11th Whispered Prayer of the Utterly Poor - Munajat al-Muftaqireen"},{"id":"H12","title":"12th Whispered Prayer of the Knowers - Munajat al-Arifeen"},{"id":"H13","title":"13th Whispered Prayer of the Rememberers - Munajat al-Dhakireen"},{"id":"H14","title":"14th Whispered Prayer of Those Who Hold Fast - Munajat al-Mutasimeen"},{"id":"H15","title":"15th Whispered Prayer of the Abstainers - Munajat al-Zahideen"},{"id":"H16","title":"Imam Ali (a.s.)'s Whispered Prayer - Munajat Manzoom"},{"id":"H17","title":"The Whispered Prayer (Munajat) of Amir al-Mu'minin (a.s.)"},{"id":"H18","title":"Munajat for Istikhara"},{"id":"H19","title":"Munajat for True Repentance"},{"id":"H2","title":"2nd Whispered Prayer of the Complainers - Munajat al-Shakeen"},{"id":"H20","title":"Munajat for Help in Travel"},{"id":"H21","title":"Munajat for Sustenance"},{"id":"H22","title":"Munajat for Seeking Protection"},{"id":"H23","title":"Munajat for Acceptance of Repentance"},{"id":"H24","title":"Munajat for Hajj"},{"id":"H25","title":"Munajat for Safety from Persecution"},{"id":"H26","title":"Munajat for Thanksgiving"},{"id":"H27","title":"Munajat for Granting of Requests"},{"id":"H3","title":"3rd Whispered Prayer of the Fearful - Munajat al-Khaifeen"},{"id":"H4","title":"4th Whispered Prayer of the Hopeful - Munajat al-Rajeen"},{"id":"H5","title":"5th Whispered Prayer of the Beseechers - Munajat al-Ragibeen"},{"id":"H6","title":"6th Whispered Prayer of the Thankful - Munajat al-Shakireen"},{"id":"H7","title":"7th Whispered Prayer of the Obedient to Allah - Munajat al-Muteeen Lillah"},{"id":"H8","title":"8th Whispered Prayer of the Devotees - Munajat al-Mureedeen"},{"id":"H9","title":"9th Whispered Prayer of the Lovers - Munajat al-Muhibbeen"},{"id":"I1","title":"Aamal between Dawn & Sunrise"},{"id":"I104","title":"Tafa'ul and Istikhara"},{"id":"I105","title":"Numerical Istikhara"},{"id":"I109","title":"Prohibition on Inclining towards the Wrongdoers"},{"id":"I11","title":"Rosary Made of the Turbah of Imam Husayn (a.s.)"},{"id":"I110","title":"Importance of Writing Bismillah on the House Door"},{"id":"I111","title":"Importance of Reciting Qul Huwa Allahu Ahad"},{"id":"I112","title":"Importance of a Ring of Aqeeq and Looking at It in the Morning and While Praying"},{"id":"I115","title":"Writing a Will before Death"},{"id":"I119","title":"The Ritual Bathing (Ghusl) of the Deceased"},{"id":"I14","title":"General Taqibaat - 2"},{"id":"I17","title":"Taqibaat of the Dawn (Fajr) Prayer"},{"id":"I19","title":"Thanksgiving Prostration (Sajdah al-Shukr)"},{"id":"I2","title":"Etiquettes of Going to Toilet"},{"id":"I20","title":"Supplicatory Utterances of the Thanksgiving Prostration"},{"id":"I21","title":"Etiquettes of the Noon (Zuhr) Prayer"},{"id":"I21.5","title":"Etiquettes of the Asr Prayer"},{"id":"I22","title":"Etiquettes of the Sunset (Maghrib) Prayer"},{"id":"I23","title":"Etiquettes of the Evening (Isha) Prayer"},{"id":"I24","title":"Etiquettes of Bedtime"},{"id":"I28","title":"Salawat of Immense Rewards"},{"id":"I29","title":"Letter of Yusha, the Son of Nun"},{"id":"I31","title":"Recitations for Fending Off Evil Self Inspirations"},{"id":"I32","title":"Istikhara with Sheets"},{"id":"I33","title":"Istikhara"},{"id":"I34","title":"Istikhara with a Rosary (Tasbeeh)"},{"id":"I35","title":"Istikhara of the Author of al-Jawahir"},{"id":"I36","title":"The Time of Istikhara"},{"id":"I37","title":"Etiquettes of Praying for Fulfillment of Needs"},{"id":"I38","title":"Taweez against Headache & Earache"},{"id":"I39","title":"Taweez against Migraine"},{"id":"I4","title":"The Ritual Ablution (Wudu)"},{"id":"I41","title":"Taweez against Mouth Ache"},{"id":"I43","title":"Taweez for Chest Pains"},{"id":"I44","title":"Taweez for Curing Coughs & against Stomach Pains"},{"id":"I5","title":"Etiquettes of Attending Mosques"},{"id":"I51","title":"Taweez against Mange, Furuncle & Herpes"},{"id":"I52","title":"Taweez against Private Parts Pains"},{"id":"I53","title":"Taweez against Knee Pains"},{"id":"I54","title":"Taweez against Eye Aches"},{"id":"I55","title":"Suffering from Nosebleed"},{"id":"I56","title":"Taweez for Neutralizing Sorcery"},{"id":"I57","title":"Taweez for Fending Off Devils and Sorcerers"},{"id":"I58","title":"Ayat al-Sakhrah"},{"id":"I6","title":"Pre-Prayer Supplications"},{"id":"I60","title":"Taweez against Evil Eyes"},{"id":"I61","title":"Taweez against Satan's Evil Insinuations"},{"id":"I62","title":"Taweez against Thieves"},{"id":"I63","title":"Taweez against Scorpions and Serpents"},{"id":"I64","title":"Repelling the Evils of Jinn & Horrifying Authorities"},{"id":"I65","title":"Emphasis on Sending Gifts to the Dead"},{"id":"I66","title":"Acquiring Lessons from the Dead"},{"id":"I67","title":"Tawassul with the Holy Prophet (s.a.w.a.) and Imam Ali (a.s.)"},{"id":"I68","title":"Evil-Repelling Prayers and Supplicatory Amulets"},{"id":"I69","title":"Protection from Fleas & Beasts"},{"id":"I7","title":"Other Etiquettes of Namaz"},{"id":"I70","title":"Brief Supplications for this World and Other Worldly Desires"},{"id":"I72","title":"Lightning-Fast Prayer (for Worldly Desires)"},{"id":"I74","title":"Hirz of Lady Fatimah (s.a.)"},{"id":"I75","title":"Hirz of Imam Zayn al-Abidin (a.s.)"},{"id":"I76","title":"Hirz of Imam Jafar al-Sadiq (a.s.)"},{"id":"I77","title":"Hirz of Imam Musa al-Kazim (a.s.)"},{"id":"I78","title":"Pocket Taweez"},{"id":"I80","title":"Hirz of Imam al-Jawad (a.s.)"},{"id":"I81","title":"Hirz of Imam Ali al-Naqi (a.s.)"},{"id":"I82","title":"Hirz of Imam Hasan al-Askari (a.s.)"},{"id":"I83","title":"Hirz of Imam al-Mahdi (a.t.f.s.)"},{"id":"I85","title":"Holy Prophet (s.a.w.a.)'s Prayer for Security"},{"id":"I87","title":"Special Qualities of Some of the Quranic Chapters and Verses"},{"id":"I88","title":"Special Features of Surah al-Qadr, al-Tawhid & Ayat al-Kursi"},{"id":"I9","title":"General Taqibaat - 1"},{"id":"I94","title":"Verses to Restore Lost Things"},{"id":"I97","title":"Some Merits of Other Surahs & Verses"},{"id":"I98","title":"Things Taught by the Holy Prophet (s.a.w.a.) to Lady Fatimah (s.a.)"},{"id":"I99","title":"Three Devotional Acts before Going to Sleep"},{"id":"J1","title":"Merits & Rituals of Friday Night & Day"},{"id":"F11","title":"Namaz of Jafar Tayyar"},{"id":"E34","title":"Dua Nudba"},{"id":"J3","title":"Ziyarat on Friday"},{"id":"J4","title":"The Supplication of Friday"},{"id":"E144","title":"Salawat of Abul Hasan al-Zarrab al-Isfahani"},{"id":"J6","title":"Recommended Rites of Friday"},{"id":"J7","title":"Aamal of Zuhr Prayer on Friday"},{"id":"J8","title":"Aamal of Asr on Friday"},{"id":"J9","title":"Namaz on Fridays"},{"id":"K1","title":"The Supplication of Saturday"},{"id":"K2","title":"Namaz on Saturdays"},{"id":"K3","title":"Ziyarat on Saturday"},{"id":"L1","title":"The Supplication of Sunday"},{"id":"L2","title":"Namaz on Sundays"},{"id":"L3","title":"Ziyarat on Sunday"},{"id":"M1","title":"The Supplication of Monday"},{"id":"M2","title":"Namaz on Mondays"},{"id":"M3","title":"Ziyarat on Monday"},{"id":"N1","title":"The Supplication of Tuesday"},{"id":"N2","title":"Namaz on Tuesdays"},{"id":"N3","title":"Ziyarat on Tuesday"},{"id":"E24","title":"Dua Tawassul"},{"id":"O1","title":"The Supplication of Wednesday"},{"id":"O2","title":"Namaz on Wednesdays"},{"id":"O3","title":"Ziyarat on Wednesday"},{"id":"P1","title":"Recommended Rites of Friday Night (Shab-e-Jumu'ah)"},{"id":"Q1","title":"The Supplication of Thursday"},{"id":"Q2","title":"Namaz on Thursdays"},{"id":"Q3","title":"Ziyarat on Thursday"},{"id":"E154","title":"Dua Ihtijab (The Supplication of Concealment)"},{"id":"E31","title":"Dua Kumayl"},{"id":"P1","title":"Recommended Rites of Friday Night (Shab-e-Jumu'ah)"},{"id":"R1","title":"Aamal for the 1st Night and Day of the Month of Muharram"},{"id":"G4","title":"Ziyarat Ashura"},{"id":"E8","title":"Dua Alqama"},{"id":"G83","title":"Ziyarat Ashura Ghair Maroofa"},{"id":"R4","title":"The Third of Muharram"},{"id":"R6","title":"The 10th Night of Muharram"},{"id":"R7","title":"The 10th of Muharram"},{"id":"R9","title":"Aamal of Ashura"},{"id":"S1","title":"Daily Dua for the Month of Safar"},{"id":"S5","title":"20th Safar (Arbaeen - 40th Day)"},{"id":"G3","title":"Ziyarat on the Day of Arbaeen; The Twentieth of Safar"},{"id":"T2","title":"Aamal from the 12th to 17th Nights of Rabi al-Awwal"},{"id":"TR~D1","title":"Taqibaat of Namaz"},{"id":"G52","title":"Ziyarat of Lady Fatimah al-Zahra (s.a.)"},{"id":"W1","title":"3rd Jumada al-Akhirah (Martyrdom of Lady Fatimah al-Zahra (s.a.))"},{"id":"W2","title":"20th Jumada al-Akhirah (Birthday of Lady Fatimah al-Zahra (s.a.))"},{"id":"W3","title":"Aamal in Jumada al-Akhirah"},{"id":"X1","title":"Importance of the Month of Rajab and its Aamal"},{"id":"X10","title":"Namaz-e-Salman (1st, 15th & Last of Rajab)"},{"id":"X11","title":"Thirteenth of Rajab"},{"id":"X13","title":"Ziyarat on the 15th of Rajab"},{"id":"X14","title":"Aamal & Dua of Umm Dawood"},{"id":"X15","title":"Aamal of Laylat al-Mab'ath (27th Night)"},{"id":"X2","title":"General Aamal in Rajab"},{"id":"X3","title":"Daily Supplications of Rajab"},{"id":"X4","title":"Ziyarat Rajabiyah (الحمد الله الذی اشهدنا)"},{"id":"X5","title":"Miscellaneous Aamal for the Month of Rajab"},{"id":"X6","title":"First Night of Friday (Laylat al-Raghaib)"},{"id":"X7","title":"First Night of Rajab"},{"id":"Y1","title":"Importance of the Month of Shaban"},{"id":"Y10","title":"Fifteenth Day of Shaban"},{"id":"Y11","title":"Ziyarat on the 15th of Shaban"},{"id":"Y2","title":"General Aamal in Shaban"},{"id":"Y3","title":"Daily Salawat of Shaban"},{"id":"Y4","title":"Munajat Shabaniyah"},{"id":"Y5","title":"First Night of Shaban"},{"id":"Y6","title":"First Day of Shaban"},{"id":"Y7","title":"Third of Shaban"},{"id":"Y9","title":"Fifteenth Night of Shaban"},{"id":"Z1","title":"Short Duas for the Days of Ramazan"},{"id":"Z10","title":"9th Day"},{"id":"Z11","title":"10th Day"},{"id":"Z12","title":"11th Day"},{"id":"Z13","title":"12th Day"},{"id":"Z14","title":"13th Day"},{"id":"Z15","title":"14th Day"},{"id":"Z16","title":"15th Day"},{"id":"Z17","title":"16th Day"},{"id":"Z18","title":"17th Day"},{"id":"Z19","title":"18th Day"},{"id":"Z2","title":"1st Day"},{"id":"Z20","title":"19th Day"},{"id":"Z21","title":"20th Day"},{"id":"Z22","title":"21st Day"},{"id":"Z23","title":"22nd Day"},{"id":"Z24","title":"23rd Day"},{"id":"Z25","title":"24th Day"},{"id":"Z26","title":"25th Day"},{"id":"Z27","title":"26th Day"},{"id":"Z28","title":"27th Day"},{"id":"Z29","title":"28th Day"},{"id":"Z3","title":"2nd Day"},{"id":"Z30","title":"29th Day"},{"id":"Z31","title":"30th Day"},{"id":"Z4","title":"3rd Day"},{"id":"Z5","title":"4th Day"},{"id":"Z6","title":"5th Day"},{"id":"Z7","title":"6th Day"},{"id":"Z8","title":"7th Day"},{"id":"Z9","title":"8th Day"}]
+[
+  {
+    "id": "A3",
+    "title": "Dua Khatm al-Quran"
+  },
+  {
+    "id": "AA10",
+    "title": "Dua Iftitah"
+  },
+  {
+    "id": "AA11",
+    "title": "Dua Baha - Ramazan Suhoor Dawn"
+  },
+  {
+    "id": "AA12",
+    "title": "Dua Abu Hamza Thumali"
+  },
+  {
+    "id": "AA5",
+    "title": "Duas after Every Obligatory Prayer"
+  },
+  {
+    "id": "AC1",
+    "title": "Ziyarat on the Day of Ghadir"
+  },
+  {
+    "id": "AC12",
+    "title": "Dua of Imam Husayn (a.s.) on the Day of Arafah"
+  },
+  {
+    "id": "AE17",
+    "title": "Ziyarat of Abd al-Azim al-Hasani"
+  },
+  {
+    "id": "AE3",
+    "title": "Ziyarat of Imam Ali al-Reza (a.s.) — Mashhad (All Forms)"
+  },
+  {
+    "id": "AG14",
+    "title": "Ziyarat Warith — Karbala"
+  },
+  {
+    "id": "AG18",
+    "title": "Ziyarat of Hazrat Abbas (a.s.) — Karbala"
+  },
+  {
+    "id": "AH9",
+    "title": "Ziyarat Common to Imam al-Kazim & Imam al-Jawad (a.s.) — Kazimayn"
+  },
+  {
+    "id": "AL1",
+    "title": "Combined Ziyarat of Imam Ali al-Naqi & Imam al-Hasan al-Askari — Samarra"
+  },
+  {
+    "id": "AL8",
+    "title": "Ziyarat of Lady Narjis (s.a.), Mother of Imam al-Mahdi (a.t.f.s.) — Samarra"
+  },
+  {
+    "id": "AP8",
+    "title": "Ziyarat of the Imams of al-Baqi (a.s.)"
+  },
+  {
+    "id": "AQ5",
+    "title": "Ziyarat of Lady Khadijah al-Kubra (s.a.)"
+  },
+  {
+    "id": "AS1",
+    "title": "Sahifa Sajjadiya 1: In Praise of Allah",
+    "urduTitle": "خداوند عالم کی حمد و ثناء"
+  },
+  {
+    "id": "AS10",
+    "title": "Sahifa Sajjadiya 10: Seeking Asylum with Allah",
+    "urduTitle": "پناہ طلب کرنے کی دعا"
+  },
+  {
+    "id": "AS11",
+    "title": "Sahifa Sajjadiya 11: For Good Outcomes",
+    "urduTitle": "انجام بخیر ہونے کی دعا"
+  },
+  {
+    "id": "AS12",
+    "title": "Sahifa Sajjadiya 12: Confession and Repentance",
+    "urduTitle": "اعتراف گناہ اور طلب توبہ کی دعا"
+  },
+  {
+    "id": "AS13",
+    "title": "Sahifa Sajjadiya 13: Seeking Needs from Allah",
+    "urduTitle": "طلب حاجات کی دعا"
+  },
+  {
+    "id": "AS14",
+    "title": "Sahifa Sajjadiya 14: When Wronged",
+    "urduTitle": "دادخواہی کی بابت کی دعا"
+  },
+  {
+    "id": "AS15",
+    "title": "Sahifa Sajjadiya 15: When Sick",
+    "urduTitle": "مرض کے دفعیہ کی دعا"
+  },
+  {
+    "id": "AS16",
+    "title": "Sahifa Sajjadiya 16: Asking Release from Sins",
+    "urduTitle": "عذر وعفو تقصیر کے سلسلے میں دعا"
+  },
+  {
+    "id": "AS17",
+    "title": "Sahifa Sajjadiya 17: Seeking Refuge from Satan",
+    "urduTitle": "شر شیطان کے دفیعہ کی دعا"
+  },
+  {
+    "id": "AS18",
+    "title": "Sahifa Sajjadiya 18: When Perils Are Repelled",
+    "urduTitle": "دفع بلیات کے سلسلے میں دعا"
+  },
+  {
+    "id": "AS19",
+    "title": "Sahifa Sajjadiya 19: Asking for Rain in a Drought",
+    "urduTitle": "طلب باراں کی دعا"
+  },
+  {
+    "id": "AS2",
+    "title": "Sahifa Sajjadiya 2: Blessings upon Muhammad and His Household",
+    "urduTitle": "پیغمبر اسلام صلی اللہ علیه و آله وسلم پر درود و سلام"
+  },
+  {
+    "id": "AS20",
+    "title": "Sahifa Sajjadiya 20: Makarim al-Akhlaq (Noble Moral Traits)",
+    "urduTitle": "پاکیزہ اخلاق سے آراستگی کی دعا"
+  },
+  {
+    "id": "AS21",
+    "title": "Sahifa Sajjadiya 21: In Sorrow",
+    "urduTitle": "رنج و اندوہ کے موقع کی دعا"
+  },
+  {
+    "id": "AS22",
+    "title": "Sahifa Sajjadiya 22: In Hardship",
+    "urduTitle": "شدت و سختی کے وقت کی دعا"
+  },
+  {
+    "id": "AS23",
+    "title": "Sahifa Sajjadiya 23: For Well-Being",
+    "urduTitle": "طلب عافیت کی دعا"
+  },
+  {
+    "id": "AS24",
+    "title": "Sahifa Sajjadiya 24: For Parents",
+    "urduTitle": "والدین کے حق میں دعا"
+  },
+  {
+    "id": "AS25",
+    "title": "Sahifa Sajjadiya 25: For Children",
+    "urduTitle": "اولاد کے حق میں حضرت کی دعا"
+  },
+  {
+    "id": "AS26",
+    "title": "Sahifa Sajjadiya 26: For Neighbors and Friends",
+    "urduTitle": "ہمسایوں اور دوستوں کے لیے دعا"
+  },
+  {
+    "id": "AS27",
+    "title": "Sahifa Sajjadiya 27: For the Defenders of the Frontiers",
+    "urduTitle": "سرحدوں کے محافظوں کے لئے دعا"
+  },
+  {
+    "id": "AS28",
+    "title": "Sahifa Sajjadiya 28: Fleeing to Allah",
+    "urduTitle": "اللہ سے تضرع و زاری کے سلسلے میں"
+  },
+  {
+    "id": "AS29",
+    "title": "Sahifa Sajjadiya 29: When Provision Is Tight",
+    "urduTitle": "تنگی رزق کے موقع پر پڑھنے کی دعا"
+  },
+  {
+    "id": "AS3",
+    "title": "Sahifa Sajjadiya 3: Blessings upon the Bearers of the Throne",
+    "urduTitle": "حاملان عرش پر درود و سلام"
+  },
+  {
+    "id": "AS30",
+    "title": "Sahifa Sajjadiya 30: For Help in Repaying Debts",
+    "urduTitle": "ادائے قرض کی دعا‎"
+  },
+  {
+    "id": "AS31",
+    "title": "Sahifa Sajjadiya 31: Repentance (Dua al-Tawbah)",
+    "urduTitle": "دعائے توبہ"
+  },
+  {
+    "id": "AS32",
+    "title": "Sahifa Sajjadiya 32: After the Night Prayer",
+    "urduTitle": "نماز شب کے بعد کی دعا"
+  },
+  {
+    "id": "AS33",
+    "title": "Sahifa Sajjadiya 33: Asking for the Best (Istikhara)",
+    "urduTitle": "دعائے استخارہ"
+  },
+  {
+    "id": "AS34",
+    "title": "Sahifa Sajjadiya 34: When Afflicted",
+    "urduTitle": "گناہوں کی رسوائی سے بچنے کی دعا"
+  },
+  {
+    "id": "AS35",
+    "title": "Sahifa Sajjadiya 35: Contentment with the Decree",
+    "urduTitle": "رضائے الہی پر خوش رہنے کی دعا"
+  },
+  {
+    "id": "AS36",
+    "title": "Sahifa Sajjadiya 36: Upon Hearing Thunder",
+    "urduTitle": "بادل اور بجلی کو دیکھتے اور رعد کی آواز"
+  },
+  {
+    "id": "AS37",
+    "title": "Sahifa Sajjadiya 37: Giving Thanks",
+    "urduTitle": "ادائے شکر میں کوتاہی کی دعا"
+  },
+  {
+    "id": "AS38",
+    "title": "Sahifa Sajjadiya 38: Asking Pardon for Wronging Others",
+    "urduTitle": "عذر و مغفرت کے سلسلہ میں دعا"
+  },
+  {
+    "id": "AS39",
+    "title": "Sahifa Sajjadiya 39: Seeking Pardon and Mercy",
+    "urduTitle": "طلب عفو و رحمت کی دعا"
+  },
+  {
+    "id": "AS4",
+    "title": "Sahifa Sajjadiya 4: Blessings upon the Attesters to the Messengers",
+    "urduTitle": "انبیاءعلیہم السلام پر ایمان لانے والوں پر درود وسلام"
+  },
+  {
+    "id": "AS40",
+    "title": "Sahifa Sajjadiya 40: When Death Is Mentioned",
+    "urduTitle": "موت کو یاد کرنے کے وقت کی دعا"
+  },
+  {
+    "id": "AS41",
+    "title": "Sahifa Sajjadiya 41: Asking for Covering and Protection",
+    "urduTitle": "پردہ پوشی و نگہداشت کی دعا"
+  },
+  {
+    "id": "AS42",
+    "title": "Sahifa Sajjadiya 42: On Completing the Quran",
+    "urduTitle": "قرآن ختم کرنے کی دعا"
+  },
+  {
+    "id": "AS43",
+    "title": "Sahifa Sajjadiya 43: Sighting the New Moon",
+    "urduTitle": "رویت ہلال کی دعا"
+  },
+  {
+    "id": "AS44",
+    "title": "Sahifa Sajjadiya 44: Welcoming Ramazan",
+    "urduTitle": "ماہ رمضان کے استقبال کی دعا"
+  },
+  {
+    "id": "AS45",
+    "title": "Sahifa Sajjadiya 45: Farewell to Ramazan",
+    "urduTitle": "ماہ رمضان کو الوداع کرنے کی دعا"
+  },
+  {
+    "id": "AS46",
+    "title": "Sahifa Sajjadiya 46: Eid al-Fitr and Friday",
+    "urduTitle": "عیدین اور جمعہ کی دعا"
+  },
+  {
+    "id": "AS47",
+    "title": "Sahifa Sajjadiya 47: Day of Arafah",
+    "urduTitle": "روزعرفہ کی دعا"
+  },
+  {
+    "id": "AS48",
+    "title": "Sahifa Sajjadiya 48: Eid al-Adha and Friday",
+    "urduTitle": "عید قربان اور جمعہ کی دعا"
+  },
+  {
+    "id": "AS49",
+    "title": "Sahifa Sajjadiya 49: Repelling Enemies",
+    "urduTitle": "دشمن کے مکر و فریب کی دعا"
+  },
+  {
+    "id": "AS5",
+    "title": "Sahifa Sajjadiya 5: For Himself and Those in His Care",
+    "urduTitle": "اپنے اور اپنے دوستوں کے لئے دعا"
+  },
+  {
+    "id": "AS50",
+    "title": "Sahifa Sajjadiya 50: In Fear",
+    "urduTitle": "خوف الہی کے سلسلہ میں حضرت کی دعا"
+  },
+  {
+    "id": "AS51",
+    "title": "Sahifa Sajjadiya 51: Pleading and Humility",
+    "urduTitle": "عجز و زاری کے سلسلے میں دعا"
+  },
+  {
+    "id": "AS52",
+    "title": "Sahifa Sajjadiya 52: Imploring Allah",
+    "urduTitle": "تضرع و الحاح کے سلسلہ میں دعا"
+  },
+  {
+    "id": "AS53",
+    "title": "Sahifa Sajjadiya 53: Humbling Himself before Allah",
+    "urduTitle": "عجز و فروتنی کے سلسلہ میں دعا"
+  },
+  {
+    "id": "AS54",
+    "title": "Sahifa Sajjadiya 54: For the Removal of Worries",
+    "urduTitle": "رنج و اندوہ کے دور ہونے کی دعا"
+  },
+  {
+    "id": "AS6",
+    "title": "Sahifa Sajjadiya 6: Morning and Evening",
+    "urduTitle": "صبح وشام کی دعا"
+  },
+  {
+    "id": "AS7",
+    "title": "Sahifa Sajjadiya 7: In Worrisome Tasks",
+    "urduTitle": "مشکلات اور پریشانیوں کے وقت کی دعا"
+  },
+  {
+    "id": "AS8",
+    "title": "Sahifa Sajjadiya 8: Seeking Refuge",
+    "urduTitle": "پناہ کے سلسلے کی دعا"
+  },
+  {
+    "id": "AS9",
+    "title": "Sahifa Sajjadiya 9: Yearning for Forgiveness",
+    "urduTitle": "طلب مغفرت کی دعا"
+  },
+  {
+    "id": "D1",
+    "title": "General Taqibaat"
+  },
+  {
+    "id": "D10",
+    "title": "Taqibaat of Namaz-e-Isha"
+  },
+  {
+    "id": "D12",
+    "title": "Dua after Namaz for Seeking Sustenance"
+  },
+  {
+    "id": "D2",
+    "title": "Dua to be Recited after Namaz-e-Fajr"
+  },
+  {
+    "id": "D3",
+    "title": "Taqibaat of Namaz-e-Fajr"
+  },
+  {
+    "id": "D4",
+    "title": "Nafilah of Fajr - The Supererogatory Dawn Prayer"
+  },
+  {
+    "id": "D5",
+    "title": "Taqibaat of Namaz-e-Zuhr"
+  },
+  {
+    "id": "D6",
+    "title": "Nafilah of Zuhr"
+  },
+  {
+    "id": "D7",
+    "title": "Taqibaat of Namaz-e-Asr"
+  },
+  {
+    "id": "D8",
+    "title": "Nafilah of Asr"
+  },
+  {
+    "id": "D9",
+    "title": "Taqibaat of Namaz-e-Maghrib"
+  },
+  {
+    "id": "E1",
+    "title": "Dua Istighatha الکامل التام"
+  },
+  {
+    "id": "E10",
+    "title": "Dua Asharat"
+  },
+  {
+    "id": "E11",
+    "title": "Dua Yastasheer"
+  },
+  {
+    "id": "E12",
+    "title": "Dua of Imam al-Mahdi (a.t.f.s.) اَللّٰهُمَّ ادْفَعْ عَنْ وَلِيِّكَ..."
+  },
+  {
+    "id": "E14",
+    "title": "Hadith al-Kisa"
+  },
+  {
+    "id": "E15",
+    "title": "Dua Hazeen"
+  },
+  {
+    "id": "E18",
+    "title": "Dua Ahad"
+  },
+  {
+    "id": "E19",
+    "title": "Dua Faraj اَللّٰهُمَّ كُنْ لِوَلِيِّكَ"
+  },
+  {
+    "id": "E20",
+    "title": "Dua Faraj - Ilahi Azumal Bala اِلٰهِيْ عَظُمَ الْبَلَاۤءُ"
+  },
+  {
+    "id": "E21",
+    "title": "Dua Ghariq"
+  },
+  {
+    "id": "E24",
+    "title": "Dua Tawassul"
+  },
+  {
+    "id": "E26",
+    "title": "Dua Simat"
+  },
+  {
+    "id": "E27",
+    "title": "Dua Mashlool"
+  },
+  {
+    "id": "E28",
+    "title": "Dua Mujeer"
+  },
+  {
+    "id": "E29",
+    "title": "Dua Jawshan Kabir"
+  },
+  {
+    "id": "E30",
+    "title": "Dua Jawshan Saghir"
+  },
+  {
+    "id": "E31",
+    "title": "Dua Kumayl"
+  },
+  {
+    "id": "E33",
+    "title": "Dua Noor"
+  },
+  {
+    "id": "E34",
+    "title": "Dua Nudba"
+  },
+  {
+    "id": "E35",
+    "title": "Dua Sabah"
+  },
+  {
+    "id": "E4",
+    "title": "Dua Adeela"
+  },
+  {
+    "id": "E6",
+    "title": "Dua al-Mahdi (a.t.f.s.) اللهم ارزقنا توفیق الطاعه"
+  },
+  {
+    "id": "E8",
+    "title": "Dua Alqama"
+  },
+  {
+    "id": "E9",
+    "title": "Dua Amaan (The Supplication for Security)"
+  },
+  {
+    "id": "F10",
+    "title": "Namaz-e-Maghfirat-e-Walidain (Forgiveness for Parents)"
+  },
+  {
+    "id": "F11",
+    "title": "Namaz of Jafar Tayyar"
+  },
+  {
+    "id": "F12",
+    "title": "Namaz-e-Hadiya for the Masumeen (a.s.)"
+  },
+  {
+    "id": "F13",
+    "title": "Namaz of the Holy Prophet (s.a.w.a.)"
+  },
+  {
+    "id": "F14",
+    "title": "Namaz of Lady Fatimah al-Zahra (s.a.)"
+  },
+  {
+    "id": "F15",
+    "title": "Namaz of Imam Ali (a.s.)"
+  },
+  {
+    "id": "F16",
+    "title": "Namaz of Imam al-Hasan (a.s.)"
+  },
+  {
+    "id": "F17",
+    "title": "Namaz of Imam al-Husayn (a.s.)"
+  },
+  {
+    "id": "F18",
+    "title": "Namaz of Imam Zayn al-Abidin (a.s.)"
+  },
+  {
+    "id": "F19",
+    "title": "Namaz of Imam al-Baqir (a.s.)"
+  },
+  {
+    "id": "F2",
+    "title": "Namaz-e-Shab"
+  },
+  {
+    "id": "F20",
+    "title": "Namaz of Imam al-Sadiq (a.s.)"
+  },
+  {
+    "id": "F21",
+    "title": "Namaz of Imam al-Kazim (a.s.)"
+  },
+  {
+    "id": "F22",
+    "title": "Namaz of Imam al-Reza (a.s.)"
+  },
+  {
+    "id": "F23",
+    "title": "Namaz of Imam al-Jawad (a.s.)"
+  },
+  {
+    "id": "F24",
+    "title": "Namaz of Imam al-Hadi (a.s.)"
+  },
+  {
+    "id": "F25",
+    "title": "Namaz of Imam al-Askari (a.s.)"
+  },
+  {
+    "id": "F26",
+    "title": "Namaz of Imam al-Mahdi (a.t.f.s.)"
+  },
+  {
+    "id": "F3",
+    "title": "Namaz-e-Shab (Short)"
+  },
+  {
+    "id": "F34",
+    "title": "Namaz for Fulfillment of Needs (1)"
+  },
+  {
+    "id": "F35",
+    "title": "Namaz for Fulfillment of Needs (2)"
+  },
+  {
+    "id": "F36",
+    "title": "Namaz for Fulfillment of Needs (3)"
+  },
+  {
+    "id": "F37",
+    "title": "Namaz for Fulfillment of Needs (4)"
+  },
+  {
+    "id": "F38",
+    "title": "Namaz for Fulfillment of Needs (5)"
+  },
+  {
+    "id": "F39",
+    "title": "Namaz for More Sustenance"
+  },
+  {
+    "id": "F4",
+    "title": "Namaz-e-Ayat"
+  },
+  {
+    "id": "F40",
+    "title": "Another Namaz for More Sustenance"
+  },
+  {
+    "id": "F41",
+    "title": "Namaz of Imam al-Mahdi (a.t.f.s.) at the Jamkaran Mosque"
+  },
+  {
+    "id": "F42",
+    "title": "Namaz to Dispel Fear of Oppressors"
+  },
+  {
+    "id": "F43",
+    "title": "Dua on Seeing a Non-Muslim"
+  },
+  {
+    "id": "F44",
+    "title": "Namaz for Fending Off Evil Self Inspirations"
+  },
+  {
+    "id": "F45",
+    "title": "Namaz for Forgiveness"
+  },
+  {
+    "id": "F46",
+    "title": "Namaz for Gaining Intelligence and Good Memory"
+  },
+  {
+    "id": "F47",
+    "title": "Namaz for Seeking (Divine) Help"
+  },
+  {
+    "id": "F48",
+    "title": "Namaz for Seeking Allah's Help in the Name of Lady Fatimah (s.a.)"
+  },
+  {
+    "id": "F49",
+    "title": "Namaz for Seeking Allah's Help in the Name of the Prophet (s.a.w.a.) and Imam Ali (a.s.)"
+  },
+  {
+    "id": "F5",
+    "title": "Namaz-e-Ghufaila"
+  },
+  {
+    "id": "F50",
+    "title": "Namaz for Settling Needs"
+  },
+  {
+    "id": "F51",
+    "title": "Namaz for Settling the Debts and Saving from Despotic Rulers"
+  },
+  {
+    "id": "F52",
+    "title": "Namaz for Settling the Needs"
+  },
+  {
+    "id": "F53",
+    "title": "Namaz for Settling Urgent Needs"
+  },
+  {
+    "id": "F54",
+    "title": "Namaz for Solving Difficulties"
+  },
+  {
+    "id": "F55",
+    "title": "Namaz for Travel"
+  },
+  {
+    "id": "F56",
+    "title": "Namaz for the Removal of Difficulties"
+  },
+  {
+    "id": "F57",
+    "title": "Duas of the Imams (a.s.) to Ward Off Evil"
+  },
+  {
+    "id": "F6",
+    "title": "Namaz-e-Kamila"
+  },
+  {
+    "id": "F60",
+    "title": "Namaz of Pardon"
+  },
+  {
+    "id": "F61",
+    "title": "Namaz of the Hungry"
+  },
+  {
+    "id": "F62",
+    "title": "Namaz of Will"
+  },
+  {
+    "id": "F63",
+    "title": "Namaz on Friday Nights and the Night of Eid al-Adha for Fulfillment of Needs"
+  },
+  {
+    "id": "F64",
+    "title": "Namaz for Settling of Debts"
+  },
+  {
+    "id": "F65",
+    "title": "Namaz of the Bedouin (Salat al-A'rabi)"
+  },
+  {
+    "id": "F7",
+    "title": "Namaz-e-Mayyat"
+  },
+  {
+    "id": "F8",
+    "title": "Namaz-e-Nawafil"
+  },
+  {
+    "id": "F9",
+    "title": "Namaz-e-Wahshat (Namaz for the Night of Burial)"
+  },
+  {
+    "id": "G1",
+    "title": "Ziyarat Aal-e-Yasin"
+  },
+  {
+    "id": "G11",
+    "title": "Ziyarat Nahiya"
+  },
+  {
+    "id": "G12",
+    "title": "Ziyarat Jamia Saghira"
+  },
+  {
+    "id": "G13",
+    "title": "Ziyarat Jamia Kabira"
+  },
+  {
+    "id": "G14",
+    "title": "Ziyarat of Imam Husayn (a.s.) on the Qadr Nights"
+  },
+  {
+    "id": "G2",
+    "title": "Ziyarat Aminullah"
+  },
+  {
+    "id": "G3",
+    "title": "Ziyarat Arbaeen - The 20th of Safar"
+  },
+  {
+    "id": "G4",
+    "title": "Ziyarat Ashura"
+  },
+  {
+    "id": "G50",
+    "title": "Ziyarat of the Holy Prophet (s.a.w.a.)"
+  },
+  {
+    "id": "G51",
+    "title": "Ziyarat of Amir al-Mu'minin Imam Ali (a.s.)"
+  },
+  {
+    "id": "G52",
+    "title": "Ziyarat of Lady Fatimah al-Zahra (s.a.)"
+  },
+  {
+    "id": "G53",
+    "title": "Ziyarat of Imam Hasan (a.s.)"
+  },
+  {
+    "id": "G55",
+    "title": "Ziyarat of Hazrat Ali Akbar (a.s.)"
+  },
+  {
+    "id": "G56",
+    "title": "Ziyarat of the Martyrs of Karbala (a.s.)"
+  },
+  {
+    "id": "G59",
+    "title": "Ziyarat of Hurr (a.s.)"
+  },
+  {
+    "id": "G60",
+    "title": "Ziyarat of Muslim ibn Aqeel (a.s.)"
+  },
+  {
+    "id": "G73",
+    "title": "Ziyarat of Lady Zainab (s.a.)"
+  },
+  {
+    "id": "G75",
+    "title": "Ziyarat of Imam Husayn (a.s.) on the Day of Arafah"
+  },
+  {
+    "id": "H1",
+    "title": "1st Whispered Prayer of the Repenters - Munajat al-Taibeen"
+  },
+  {
+    "id": "H10",
+    "title": "10th Whispered Prayer of Those Asking for Mediation - Munajat al-Mutawassileen"
+  },
+  {
+    "id": "H11",
+    "title": "11th Whispered Prayer of the Utterly Poor - Munajat al-Muftaqireen"
+  },
+  {
+    "id": "H12",
+    "title": "12th Whispered Prayer of the Knowers - Munajat al-Arifeen"
+  },
+  {
+    "id": "H13",
+    "title": "13th Whispered Prayer of the Rememberers - Munajat al-Dhakireen"
+  },
+  {
+    "id": "H14",
+    "title": "14th Whispered Prayer of Those Who Hold Fast - Munajat al-Mutasimeen"
+  },
+  {
+    "id": "H15",
+    "title": "15th Whispered Prayer of the Abstainers - Munajat al-Zahideen"
+  },
+  {
+    "id": "H16",
+    "title": "Imam Ali (a.s.)'s Whispered Prayer - Munajat Manzoom"
+  },
+  {
+    "id": "H17",
+    "title": "The Whispered Prayer (Munajat) of Amir al-Mu'minin (a.s.)"
+  },
+  {
+    "id": "H18",
+    "title": "Munajat for Istikhara"
+  },
+  {
+    "id": "H19",
+    "title": "Munajat for True Repentance"
+  },
+  {
+    "id": "H2",
+    "title": "2nd Whispered Prayer of the Complainers - Munajat al-Shakeen"
+  },
+  {
+    "id": "H20",
+    "title": "Munajat for Help in Travel"
+  },
+  {
+    "id": "H21",
+    "title": "Munajat for Sustenance"
+  },
+  {
+    "id": "H22",
+    "title": "Munajat for Seeking Protection"
+  },
+  {
+    "id": "H23",
+    "title": "Munajat for Acceptance of Repentance"
+  },
+  {
+    "id": "H24",
+    "title": "Munajat for Hajj"
+  },
+  {
+    "id": "H25",
+    "title": "Munajat for Safety from Persecution"
+  },
+  {
+    "id": "H26",
+    "title": "Munajat for Thanksgiving"
+  },
+  {
+    "id": "H27",
+    "title": "Munajat for Granting of Requests"
+  },
+  {
+    "id": "H3",
+    "title": "3rd Whispered Prayer of the Fearful - Munajat al-Khaifeen"
+  },
+  {
+    "id": "H4",
+    "title": "4th Whispered Prayer of the Hopeful - Munajat al-Rajeen"
+  },
+  {
+    "id": "H5",
+    "title": "5th Whispered Prayer of the Beseechers - Munajat al-Ragibeen"
+  },
+  {
+    "id": "H6",
+    "title": "6th Whispered Prayer of the Thankful - Munajat al-Shakireen"
+  },
+  {
+    "id": "H7",
+    "title": "7th Whispered Prayer of the Obedient to Allah - Munajat al-Muteeen Lillah"
+  },
+  {
+    "id": "H8",
+    "title": "8th Whispered Prayer of the Devotees - Munajat al-Mureedeen"
+  },
+  {
+    "id": "H9",
+    "title": "9th Whispered Prayer of the Lovers - Munajat al-Muhibbeen"
+  },
+  {
+    "id": "I1",
+    "title": "Aamal between Dawn & Sunrise"
+  },
+  {
+    "id": "I104",
+    "title": "Tafa'ul and Istikhara"
+  },
+  {
+    "id": "I105",
+    "title": "Numerical Istikhara"
+  },
+  {
+    "id": "I109",
+    "title": "Prohibition on Inclining towards the Wrongdoers"
+  },
+  {
+    "id": "I11",
+    "title": "Rosary Made of the Turbah of Imam Husayn (a.s.)"
+  },
+  {
+    "id": "I110",
+    "title": "Importance of Writing Bismillah on the House Door"
+  },
+  {
+    "id": "I111",
+    "title": "Importance of Reciting Qul Huwa Allahu Ahad"
+  },
+  {
+    "id": "I112",
+    "title": "Importance of a Ring of Aqeeq and Looking at It in the Morning and While Praying"
+  },
+  {
+    "id": "I115",
+    "title": "Writing a Will before Death"
+  },
+  {
+    "id": "I119",
+    "title": "The Ritual Bathing (Ghusl) of the Deceased"
+  },
+  {
+    "id": "I14",
+    "title": "General Taqibaat - 2"
+  },
+  {
+    "id": "I17",
+    "title": "Taqibaat of the Dawn (Fajr) Prayer"
+  },
+  {
+    "id": "I19",
+    "title": "Thanksgiving Prostration (Sajdah al-Shukr)"
+  },
+  {
+    "id": "I2",
+    "title": "Etiquettes of Going to Toilet"
+  },
+  {
+    "id": "I20",
+    "title": "Supplicatory Utterances of the Thanksgiving Prostration"
+  },
+  {
+    "id": "I21",
+    "title": "Etiquettes of the Noon (Zuhr) Prayer"
+  },
+  {
+    "id": "I22",
+    "title": "Etiquettes of the Sunset (Maghrib) Prayer"
+  },
+  {
+    "id": "I23",
+    "title": "Etiquettes of the Evening (Isha) Prayer"
+  },
+  {
+    "id": "I24",
+    "title": "Etiquettes of Bedtime"
+  },
+  {
+    "id": "I28",
+    "title": "Salawat of Immense Rewards"
+  },
+  {
+    "id": "I29",
+    "title": "Letter of Yusha, the Son of Nun"
+  },
+  {
+    "id": "I31",
+    "title": "Recitations for Fending Off Evil Self Inspirations"
+  },
+  {
+    "id": "I32",
+    "title": "Istikhara with Sheets"
+  },
+  {
+    "id": "I33",
+    "title": "Istikhara"
+  },
+  {
+    "id": "I34",
+    "title": "Istikhara with a Rosary (Tasbeeh)"
+  },
+  {
+    "id": "I35",
+    "title": "Istikhara of the Author of al-Jawahir"
+  },
+  {
+    "id": "I36",
+    "title": "The Time of Istikhara"
+  },
+  {
+    "id": "I37",
+    "title": "Etiquettes of Praying for Fulfillment of Needs"
+  },
+  {
+    "id": "I38",
+    "title": "Taweez against Headache & Earache"
+  },
+  {
+    "id": "I39",
+    "title": "Taweez against Migraine"
+  },
+  {
+    "id": "I4",
+    "title": "The Ritual Ablution (Wudu)"
+  },
+  {
+    "id": "I41",
+    "title": "Taweez against Mouth Ache"
+  },
+  {
+    "id": "I43",
+    "title": "Taweez for Chest Pains"
+  },
+  {
+    "id": "I44",
+    "title": "Taweez for Curing Coughs & against Stomach Pains"
+  },
+  {
+    "id": "I5",
+    "title": "Etiquettes of Attending Mosques"
+  },
+  {
+    "id": "I51",
+    "title": "Taweez against Mange, Furuncle & Herpes"
+  },
+  {
+    "id": "I52",
+    "title": "Taweez against Private Parts Pains"
+  },
+  {
+    "id": "I53",
+    "title": "Taweez against Knee Pains"
+  },
+  {
+    "id": "I54",
+    "title": "Taweez against Eye Aches"
+  },
+  {
+    "id": "I55",
+    "title": "Suffering from Nosebleed"
+  },
+  {
+    "id": "I56",
+    "title": "Taweez for Neutralizing Sorcery"
+  },
+  {
+    "id": "I57",
+    "title": "Taweez for Fending Off Devils and Sorcerers"
+  },
+  {
+    "id": "I58",
+    "title": "Ayat al-Sakhrah"
+  },
+  {
+    "id": "I6",
+    "title": "Pre-Prayer Supplications"
+  },
+  {
+    "id": "I60",
+    "title": "Taweez against Evil Eyes"
+  },
+  {
+    "id": "I61",
+    "title": "Taweez against Satan's Evil Insinuations"
+  },
+  {
+    "id": "I62",
+    "title": "Taweez against Thieves"
+  },
+  {
+    "id": "I63",
+    "title": "Taweez against Scorpions and Serpents"
+  },
+  {
+    "id": "I64",
+    "title": "Repelling the Evils of Jinn & Horrifying Authorities"
+  },
+  {
+    "id": "I65",
+    "title": "Emphasis on Sending Gifts to the Dead"
+  },
+  {
+    "id": "I66",
+    "title": "Acquiring Lessons from the Dead"
+  },
+  {
+    "id": "I67",
+    "title": "Tawassul with the Holy Prophet (s.a.w.a.) and Imam Ali (a.s.)"
+  },
+  {
+    "id": "I68",
+    "title": "Evil-Repelling Prayers and Supplicatory Amulets"
+  },
+  {
+    "id": "I69",
+    "title": "Protection from Fleas & Beasts"
+  },
+  {
+    "id": "I7",
+    "title": "Other Etiquettes of Namaz"
+  },
+  {
+    "id": "I70",
+    "title": "Brief Supplications for this World and Other Worldly Desires"
+  },
+  {
+    "id": "I72",
+    "title": "Lightning-Fast Prayer (for Worldly Desires)"
+  },
+  {
+    "id": "I74",
+    "title": "Hirz of Lady Fatimah (s.a.)"
+  },
+  {
+    "id": "I75",
+    "title": "Hirz of Imam Zayn al-Abidin (a.s.)"
+  },
+  {
+    "id": "I76",
+    "title": "Hirz of Imam Jafar al-Sadiq (a.s.)"
+  },
+  {
+    "id": "I77",
+    "title": "Hirz of Imam Musa al-Kazim (a.s.)"
+  },
+  {
+    "id": "I78",
+    "title": "Pocket Taweez"
+  },
+  {
+    "id": "I80",
+    "title": "Hirz of Imam al-Jawad (a.s.)"
+  },
+  {
+    "id": "I81",
+    "title": "Hirz of Imam Ali al-Naqi (a.s.)"
+  },
+  {
+    "id": "I82",
+    "title": "Hirz of Imam Hasan al-Askari (a.s.)"
+  },
+  {
+    "id": "I83",
+    "title": "Hirz of Imam al-Mahdi (a.t.f.s.)"
+  },
+  {
+    "id": "I85",
+    "title": "Holy Prophet (s.a.w.a.)'s Prayer for Security"
+  },
+  {
+    "id": "I87",
+    "title": "Special Qualities of Some of the Quranic Chapters and Verses"
+  },
+  {
+    "id": "I88",
+    "title": "Special Features of Surah al-Qadr, al-Tawhid & Ayat al-Kursi"
+  },
+  {
+    "id": "I9",
+    "title": "General Taqibaat - 1"
+  },
+  {
+    "id": "I94",
+    "title": "Verses to Restore Lost Things"
+  },
+  {
+    "id": "I97",
+    "title": "Some Merits of Other Surahs & Verses"
+  },
+  {
+    "id": "I98",
+    "title": "Things Taught by the Holy Prophet (s.a.w.a.) to Lady Fatimah (s.a.)"
+  },
+  {
+    "id": "I99",
+    "title": "Three Devotional Acts before Going to Sleep"
+  },
+  {
+    "id": "Y4",
+    "title": "Munajat Shabaniyah"
+  }
+]

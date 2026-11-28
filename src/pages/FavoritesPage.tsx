@@ -2,9 +2,11 @@ import { useNavigate } from "react-router-dom";
 import pagesBg from "@/assets/images/pages.png";
 import { useAppSettings } from "@/context/AppSettingsContext";
 import { SURAH_LIST } from "@/data/surah-list";
+import { useScrollMemory } from "@/utils/scrollRestore";
 
 export function FavoritesPage() {
   const navigate = useNavigate();
+  useScrollMemory("favorites", true);
   const {
     settings,
     toggleFavoriteSurah,

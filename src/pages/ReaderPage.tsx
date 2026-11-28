@@ -6,9 +6,13 @@ import { getReciterById, resolveAyahAudioUrl } from "@/data/reciters";
 import {
   countCachedAudioUrls,
   downloadAudioListOffline,
-  fetchAndCacheAudioObjectUrl,
+  getImmediateAudioSrc,
+  warmAudioCache,
 } from "@/utils/offlineCache";
+import { useSmartBack } from "@/utils/scrollRestore";
 import { speakSegmentText, stopSpeech } from "@/utils/speechPlayer";
+
+const surahMemoryCache = new Map<number, SurahData>();
 
 type Ayah = {
   number: number;
@@ -20,7 +24,7 @@ type Ayah = {
 };
 
 const TRANSLATION_OPTIONS = [
-  { value: "none", label: "No Translation" },
+  { value: "none", label: "Arabic Only" },
   { value: "en", label: "English" },
   { value: "ur", label: "Urdu" },
 ] as const;
@@ -81,12 +85,16 @@ export function ReaderPage() {
   const paraParam = searchParams.get("para");
   const shouldAutoPlay = searchParams.get("autoplay") === "1";
 
-  const [surah, setSurah] = useState<SurahData | null>(null);
-  const [loading, setLoading] = useState(true);
+  const handleBack = useSmartBack("/quran");
+  const [surah, setSurah] = useState<SurahData | null>(
+    () => surahMemoryCache.get(id) ?? null
+  );
+  const [loading, setLoading] = useState(() => !surahMemoryCache.has(id));
   const [error, setError] = useState<string | null>(null);
   const [translation, setTranslation] = useState<"none" | "en" | "ur">(
     settings.defaultTranslation
   );
+  const [verseByVerse, setVerseByVerse] = useState(false);
 
   const [autoPlayNextSurah, setAutoPlayNextSurah] = useState<boolean>(true);
   const [readTranslation, setReadTranslation] = useState<boolean>(true);
@@ -95,6 +103,7 @@ export function ReaderPage() {
   const [isAudioLoading, setIsAudioLoading] = useState(false);
   const [audioError, setAudioError] = useState<string | null>(null);
   const [activeTrackIndex, setActiveTrackIndex] = useState<number | null>(null);
+  const [audioExpanded, setAudioExpanded] = useState(false);
 
   const [cachedAudioCount, setCachedAudioCount] = useState(0);
   const [downloadingAudio, setDownloadingAudio] = useState(false);
@@ -104,8 +113,8 @@ export function ReaderPage() {
   } | null>(null);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const activeObjectUrlRef = useRef<string | null>(null);
   const playTokenRef = useRef(0);
+
   const ayahRefs = useRef<Record<number, HTMLElement | null>>({});
   const autoPlayNextRef = useRef(autoPlayNextSurah);
   autoPlayNextRef.current = autoPlayNextSurah;
@@ -124,14 +133,7 @@ export function ReaderPage() {
     }
   }, [playbackSpeed]);
 
-  function revokeActiveObjectUrl() {
-    if (activeObjectUrlRef.current) {
-      URL.revokeObjectURL(activeObjectUrlRef.current);
-      activeObjectUrlRef.current = null;
-    }
-  }
-
-  function stopAudio() {
+  function stopAudio(preservePosition = false) {
     playTokenRef.current += 1;
     stopSpeech();
     if (audioRef.current) {
@@ -139,39 +141,52 @@ export function ReaderPage() {
       audioRef.current.onended = null;
       audioRef.current.onerror = null;
       audioRef.current.oncanplay = null;
+      audioRef.current.onplaying = null;
       audioRef.current.src = "";
       audioRef.current = null;
     }
-    revokeActiveObjectUrl();
     setIsPlaying(false);
     setIsAudioLoading(false);
-    setActiveTrackIndex(null);
+    if (!preservePosition) {
+      setActiveTrackIndex(null);
+    }
   }
 
   useEffect(() => {
     let mounted = true;
-    setLoading(true);
+    const cachedSurah = surahMemoryCache.get(id);
     setError(null);
     setAudioError(null);
     setDownloadProgress(null);
     setDownloadingAudio(false);
     stopAudio();
 
+    if (cachedSurah) {
+      setSurah(cachedSurah);
+      setLoading(false);
+      return () => {
+        mounted = false;
+        stopAudio(true);
+      };
+    }
+
+    setSurah(null);
+    setLoading(true);
+
     async function loadSurah() {
       try {
-        // 1. Offline-first: load bundled Surah JSON (precached by PWA)
         const localRes = await fetch(`/data/surahs/${id}.json`).catch(() => null);
         if (localRes && localRes.ok) {
           const localData = (await localRes.json()) as SurahData;
           if (!mounted) return;
           if (localData && Array.isArray(localData.ayahs)) {
+            surahMemoryCache.set(id, localData);
             setSurah(localData);
             setLoading(false);
             return;
           }
         }
 
-        // 2. Fallback to live Quran.com v4 API
         const [chapterRes, versesRes] = await Promise.all([
           fetch(`https://api.quran.com/api/v4/chapters/${id}`),
           fetch(
@@ -180,7 +195,9 @@ export function ReaderPage() {
         ]);
 
         if (!chapterRes.ok || !versesRes.ok) {
-          throw new Error("Failed to load surah. Connect to internet once to sync.");
+          throw new Error(
+            "Failed to load surah. Connect to internet once to sync."
+          );
         }
 
         const [chapterJson, versesJson] = await Promise.all([
@@ -233,7 +250,7 @@ export function ReaderPage() {
             ]
           : chapterAyahs;
 
-        setSurah({
+        const loadedSurah: SurahData = {
           number: chapter.id,
           name: chapter.name_arabic,
           englishName: chapter.name_simple,
@@ -241,7 +258,9 @@ export function ReaderPage() {
           bismillahPre,
           ayahCount: displayAyahs.length,
           ayahs: displayAyahs,
-        });
+        };
+        surahMemoryCache.set(id, loadedSurah);
+        setSurah(loadedSurah);
         setLoading(false);
       } catch (e: unknown) {
         if (!mounted) return;
@@ -255,14 +274,10 @@ export function ReaderPage() {
 
     return () => {
       mounted = false;
+      stopAudio(true);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
-
-  useEffect(() => {
-    return () => {
-      stopAudio();
-    };
-  }, []);
 
   useEffect(() => {
     if (activeTrackIndex === null) return;
@@ -293,7 +308,7 @@ export function ReaderPage() {
   }, [surah, activeReciter.id]);
 
   useEffect(() => {
-    stopAudio();
+    stopAudio(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeReciter.id]);
 
@@ -323,13 +338,15 @@ export function ReaderPage() {
       });
       setCachedAudioCount(done);
     } catch {
-      setAudioError("Could not download audio offline. Connect to internet and try again.");
+      setAudioError(
+        "Could not download audio offline. Connect to internet and try again."
+      );
     } finally {
       setDownloadingAudio(false);
     }
   }
 
-  async function playTrackAt(index: number, urls: string[], isAuto = false) {
+  function playTrackAt(index: number, urls: string[], isAuto = false) {
     if (index < 0) {
       stopAudio();
       return;
@@ -350,104 +367,114 @@ export function ReaderPage() {
       audioRef.current.onended = null;
       audioRef.current.onerror = null;
       audioRef.current.oncanplay = null;
+      audioRef.current.onplaying = null;
     }
-    revokeActiveObjectUrl();
 
     setAudioError(null);
     setIsAudioLoading(true);
     setActiveTrackIndex(index);
 
-    const resolved = await fetchAndCacheAudioObjectUrl(urls[index]);
-    if (playTokenRef.current !== token) {
-      if (resolved.revoke) URL.revokeObjectURL(resolved.src);
-      return;
-    }
+    const immediateSrc = getImmediateAudioSrc(urls[index]);
 
-    if (resolved.revoke) {
-      activeObjectUrlRef.current = resolved.src;
-      countCachedAudioUrls(urls).then(setCachedAudioCount);
-    }
+    const startAudioElement = (srcUrl: string, allowProxyFallback: boolean) => {
+      const audio = new Audio(srcUrl);
+      audio.preload = "auto";
+      audio.playbackRate = speedRef.current;
+      audioRef.current = audio;
 
-    const audio = new Audio(resolved.src);
-    audio.preload = "auto";
-    audio.playbackRate = speedRef.current;
-    audioRef.current = audio;
-
-    // Warm next 3 tracks in cache while online
-    if (navigator.onLine) {
-      for (let ahead = 1; ahead <= 3; ahead++) {
-        if (index + ahead < urls.length) {
-          fetchAndCacheAudioObjectUrl(urls[index + ahead]).then((next) => {
-            if (next.revoke) URL.revokeObjectURL(next.src);
-          });
-        }
-      }
-    }
-
-    audio.oncanplay = () => {
-      if (audioRef.current === audio && playTokenRef.current === token) {
+      audio.onplaying = () => {
+        if (audioRef.current !== audio || playTokenRef.current !== token) return;
+        setIsPlaying(true);
         setIsAudioLoading(false);
-      }
-    };
-
-    audio.onended = async () => {
-      if (audioRef.current !== audio || playTokenRef.current !== token) return;
-      const curTrans = translationRef.current;
-      const curAyah = surahRef.current?.ayahs[index];
-      if (readTranslationRef.current && curTrans !== "none" && curAyah) {
-        const transText =
-          curTrans === "en" ? curAyah.enTranslation : curAyah.urTranslation;
-        if (transText) {
-          await speakSegmentText(
-            transText,
-            curTrans,
-            speedRef.current,
-            () => playTokenRef.current !== token
-          );
+        if (navigator.onLine) {
+          warmAudioCache(urls[index]);
+          if (index + 1 < urls.length) {
+            warmAudioCache(urls[index + 1]);
+          }
         }
-      }
-      if (playTokenRef.current === token) {
-        playTrackAt(index + 1, urls);
-      }
-    };
+      };
 
-    audio.onerror = () => {
-      if (audioRef.current !== audio || playTokenRef.current !== token) return;
-      setIsAudioLoading(false);
-      setIsPlaying(false);
-      setAudioError(
-        navigator.onLine
-          ? "Could not play audio. Check your connection and try again."
-          : "This Ayah audio is not saved offline yet. Connect once & tap Save Audio Offline."
-      );
-    };
-
-    audio
-      .play()
-      .then(() => {
+      audio.oncanplay = () => {
         if (audioRef.current === audio && playTokenRef.current === token) {
-          setIsPlaying(true);
           setIsAudioLoading(false);
         }
-      })
-      .catch(() => {
+      };
+
+      audio.onended = async () => {
         if (audioRef.current !== audio || playTokenRef.current !== token) return;
-        setIsPlaying(false);
-        setIsAudioLoading(false);
-        if (isAuto) {
-          setActiveTrackIndex(null);
-          audioRef.current = null;
-        } else {
-          setAudioError(
-            navigator.onLine
-              ? "Playback was blocked or failed. Tap Play Audio to retry."
-              : "Offline audio not cached for this Ayah yet."
-          );
+        const curTrans = translationRef.current;
+        const curAyah = surahRef.current?.ayahs[index];
+        if (readTranslationRef.current && curTrans !== "none" && curAyah) {
+          const transText =
+            curTrans === "en" ? curAyah.enTranslation : curAyah.urTranslation;
+          if (transText) {
+            await speakSegmentText(
+              transText,
+              curTrans,
+              speedRef.current,
+              () => playTokenRef.current !== token
+            );
+          }
         }
-      });
+        if (playTokenRef.current === token) {
+          playTrackAt(index + 1, urls, false);
+        }
+      };
+
+      audio.onerror = () => {
+        if (audioRef.current !== audio || playTokenRef.current !== token) return;
+        if (allowProxyFallback && navigator.onLine) {
+          const proxyUrl = `/api/audio-proxy?url=${encodeURIComponent(urls[index])}`;
+          startAudioElement(proxyUrl, false);
+          return;
+        }
+        setIsAudioLoading(false);
+        setIsPlaying(false);
+        setAudioError(
+          navigator.onLine
+            ? "Could not play audio. Check your connection and try again."
+            : "This Ayah audio is not saved offline yet. Connect once & tap Save Audio Offline."
+        );
+      };
+
+      audio
+        .play()
+        .then(() => {
+          if (audioRef.current === audio && playTokenRef.current === token) {
+            setIsPlaying(true);
+            setIsAudioLoading(false);
+          }
+        })
+        .catch(() => {
+          if (audioRef.current !== audio || playTokenRef.current !== token) return;
+          if (allowProxyFallback && navigator.onLine) {
+            const proxyUrl = `/api/audio-proxy?url=${encodeURIComponent(urls[index])}`;
+            startAudioElement(proxyUrl, false);
+            return;
+          }
+          setIsPlaying(false);
+          setIsAudioLoading(false);
+          if (isAuto) {
+            setActiveTrackIndex(null);
+            audioRef.current = null;
+          } else {
+            setAudioError(
+              navigator.onLine
+                ? "Playback was blocked or failed. Tap Play to retry."
+                : "Offline audio not cached for this Ayah yet."
+            );
+          }
+        });
+    };
+
+    startAudioElement(
+      immediateSrc,
+      !immediateSrc.startsWith("/api/audio-proxy") &&
+        !immediateSrc.startsWith("blob:")
+    );
   }
 
-  // Auto-play Surah audio when opened with autoplay=1 (or advancing Surah-to-Surah)
+  // Auto-play Surah audio when opened with autoplay=1
   useEffect(() => {
     if (!loading && surah && shouldAutoPlay && audioUrls.length > 0) {
       playTrackAt(0, audioUrls, true);
@@ -458,8 +485,8 @@ export function ReaderPage() {
   function handleToggleMainAudio() {
     if (audioUrls.length === 0) return;
 
-    if (!audioRef.current || activeTrackIndex === null) {
-      playTrackAt(0, audioUrls);
+    if (!audioRef.current) {
+      playTrackAt(activeTrackIndex ?? 0, audioUrls, false);
       return;
     }
 
@@ -468,12 +495,13 @@ export function ReaderPage() {
       setIsPlaying(false);
     } else {
       setAudioError(null);
+      audioRef.current.playbackRate = speedRef.current;
       audioRef.current
         .play()
         .then(() => setIsPlaying(true))
         .catch(() => {
           setIsPlaying(false);
-          setAudioError("Playback failed. Tap Play Audio to retry.");
+          setAudioError("Playback failed. Tap Play to retry.");
         });
     }
   }
@@ -484,8 +512,16 @@ export function ReaderPage() {
     if (activeTrackIndex === idx && audioRef.current) {
       handleToggleMainAudio();
     } else {
-      playTrackAt(idx, audioUrls);
+      playTrackAt(idx, audioUrls, false);
     }
+  }
+
+  function cycleSpeed() {
+    const curIdx = SPEED_OPTIONS.indexOf(
+      playbackSpeed as (typeof SPEED_OPTIONS)[number]
+    );
+    const next = SPEED_OPTIONS[(curIdx + 1) % SPEED_OPTIONS.length];
+    setPlaybackSpeed(next);
   }
 
   const activeAyah =
@@ -502,9 +538,13 @@ export function ReaderPage() {
           {surah && (
             <>
               <header className="reader-header-fixed">
-                <Link to="/quran" className="reader-back-link">
-                  ← Surahs
-                </Link>
+                <button
+                  type="button"
+                  className="reader-back-link"
+                  onClick={handleBack}
+                >
+                  ← Back
+                </button>
                 <button
                   type="button"
                   className={`header-fav-btn${surahSaved ? " active" : ""}`}
@@ -561,8 +601,8 @@ export function ReaderPage() {
               </div>
 
               {audioUrls.length > 0 ? (
-                <div className="audio-bar">
-                  <div className="audio-controls-row">
+                <div className="audio-bar-compact">
+                  <div className="audio-compact-main">
                     <button
                       type="button"
                       className="audio-step-btn"
@@ -570,24 +610,31 @@ export function ReaderPage() {
                       disabled={activeTrackIndex === null || activeTrackIndex <= 0}
                       onClick={() =>
                         activeTrackIndex !== null &&
-                        playTrackAt(activeTrackIndex - 1, audioUrls)
+                        playTrackAt(activeTrackIndex - 1, audioUrls, false)
                       }
                     >
                       ⏮
                     </button>
+
                     <button
                       type="button"
-                      className="audio-button"
+                      className="audio-play-pill"
                       onClick={handleToggleMainAudio}
                     >
-                      {isAudioLoading
-                        ? "Loading Audio…"
-                        : isPlaying
-                        ? "Pause Audio"
-                        : activeTrackIndex !== null
-                        ? "Resume Audio"
-                        : "Play Audio"}
+                      <span className="audio-play-arrow" aria-hidden="true">
+                        {isAudioLoading ? "⏳" : isPlaying ? "⏸" : "▶"}
+                      </span>
+                      <span>
+                        {isAudioLoading
+                          ? "Loading…"
+                          : isPlaying
+                          ? "Pause"
+                          : activeTrackIndex !== null
+                          ? "Resume"
+                          : "Play"}
+                      </span>
                     </button>
+
                     <button
                       type="button"
                       className="audio-step-btn"
@@ -598,81 +645,120 @@ export function ReaderPage() {
                       }
                       onClick={() =>
                         activeTrackIndex !== null &&
-                        playTrackAt(activeTrackIndex + 1, audioUrls)
+                        playTrackAt(activeTrackIndex + 1, audioUrls, false)
                       }
                     >
                       ⏭
                     </button>
-                    {activeTrackIndex !== null && (
-                      <button
-                        type="button"
-                        className="audio-step-btn"
-                        aria-label="Stop Audio"
-                        onClick={stopAudio}
-                      >
-                        ⏹
-                      </button>
-                    )}
+
                     <button
                       type="button"
-                      className={`surah-nav-btn${
-                        autoPlayNextSurah ? " active-pill" : ""
-                      }`}
-                      onClick={() => setAutoPlayNextSurah((v) => !v)}
+                      className="audio-speed-chip"
+                      onClick={cycleSpeed}
+                      title="Change Playback Speed"
                     >
-                      Auto-Play Next Surah: {autoPlayNextSurah ? "On" : "Off"}
+                      {playbackSpeed}x
                     </button>
-                    {translation !== "none" && (
-                      <button
-                        type="button"
-                        className={`surah-nav-btn${
-                          readTranslation ? " active-pill" : ""
-                        }`}
-                        onClick={() => setReadTranslation((v) => !v)}
-                      >
-                        Read Translation: {readTranslation ? "On" : "Off"}
-                      </button>
-                    )}
+
                     <button
                       type="button"
-                      className={`surah-nav-btn${
-                        cachedAudioCount >= audioUrls.length ? " active-pill" : ""
+                      className={`audio-expand-arrow${
+                        audioExpanded ? " open" : ""
                       }`}
-                      disabled={downloadingAudio || cachedAudioCount >= audioUrls.length}
-                      onClick={handleDownloadSurahAudio}
+                      onClick={() => setAudioExpanded((v) => !v)}
+                      aria-expanded={audioExpanded}
+                      aria-label="Audio Options"
+                      title="More audio controls"
                     >
-                      {downloadingAudio && downloadProgress
-                        ? `Saving ${downloadProgress.done}/${downloadProgress.total}…`
-                        : cachedAudioCount >= audioUrls.length
-                        ? "Audio Saved Offline ✓"
-                        : cachedAudioCount > 0
-                        ? `Save Audio Offline (${cachedAudioCount}/${audioUrls.length})`
-                        : "Save Audio Offline"}
+                      ▾
                     </button>
-                    <Link to="/settings" className="surah-nav-btn">
-                      Change Qari
-                    </Link>
                   </div>
-                  <div className="audio-speed-row" role="group" aria-label="Playback Speed">
-                    <span className="audio-speed-label">Speed:</span>
-                    {SPEED_OPTIONS.map((spd) => (
-                      <button
-                        key={spd}
-                        type="button"
-                        onClick={() => setPlaybackSpeed(spd)}
-                        className={`surah-nav-btn${
-                          playbackSpeed === spd ? " active-pill" : ""
-                        }`}
-                      >
-                        {spd}x
-                      </button>
-                    ))}
-                  </div>
-                  <p className="audio-status-meta">
+
+                  <p className="audio-compact-meta">
                     {activeAyah
-                      ? `Reciting Ayah ${activeAyah.number} of ${surah.ayahCount} · ${activeReciter.name} (${activeReciter.urduName})`
-                      : `${activeReciter.name} (${activeReciter.urduName}) · ${surah.ayahCount} Ayahs ready`}
+                      ? `Ayah ${activeAyah.number}/${surah.ayahCount} · ${activeReciter.urduName}`
+                      : `${activeReciter.urduName} · ${surah.ayahCount} Ayahs`}
                   </p>
+
+                  {audioExpanded && (
+                    <div className="audio-compact-drawer">
+                      <div
+                        className="audio-speed-row"
+                        role="group"
+                        aria-label="Playback Speed"
+                      >
+                        <span className="audio-speed-label">Speed:</span>
+                        {SPEED_OPTIONS.map((spd) => (
+                          <button
+                            key={spd}
+                            type="button"
+                            onClick={() => setPlaybackSpeed(spd)}
+                            className={`surah-nav-btn${
+                              playbackSpeed === spd ? " active-pill" : ""
+                            }`}
+                          >
+                            {spd}x
+                          </button>
+                        ))}
+                      </div>
+                      <div className="audio-controls-row">
+                        <button
+                          type="button"
+                          className={`surah-nav-btn${
+                            autoPlayNextSurah ? " active-pill" : ""
+                          }`}
+                          onClick={() => setAutoPlayNextSurah((v) => !v)}
+                        >
+                          Next Surah: {autoPlayNextSurah ? "Auto" : "Off"}
+                        </button>
+                        {translation !== "none" && (
+                          <>
+                            <button
+                              type="button"
+                              className={`surah-nav-btn${
+                                readTranslation ? " active-pill" : ""
+                              }`}
+                              onClick={() => setReadTranslation((v) => !v)}
+                            >
+                              Read Trans: {readTranslation ? "On" : "Off"}
+                            </button>
+                            <button
+                              type="button"
+                              className={`surah-nav-btn${
+                                verseByVerse ? " active-pill" : ""
+                              }`}
+                              onClick={() => setVerseByVerse((v) => !v)}
+                            >
+                              {verseByVerse ? "ملا کر پڑھیں" : "آیت بہ آیت"}
+                            </button>
+                          </>
+                        )}
+                        <button
+                          type="button"
+                          className={`surah-nav-btn${
+                            cachedAudioCount >= audioUrls.length
+                              ? " active-pill"
+                              : ""
+                          }`}
+                          disabled={
+                            downloadingAudio ||
+                            cachedAudioCount >= audioUrls.length
+                          }
+                          onClick={handleDownloadSurahAudio}
+                        >
+                          {downloadingAudio && downloadProgress
+                            ? `Saving ${downloadProgress.done}/${downloadProgress.total}…`
+                            : cachedAudioCount >= audioUrls.length
+                            ? "Saved Offline ✓"
+                            : "Save Audio Offline"}
+                        </button>
+                        <Link to="/settings" className="surah-nav-btn">
+                          Change Qari
+                        </Link>
+                      </div>
+                    </div>
+                  )}
+
                   {audioError && <p className="audio-error-text">{audioError}</p>}
                 </div>
               ) : (
@@ -729,7 +815,7 @@ export function ReaderPage() {
                           }}
                           title={`Tap to ${
                             isBismillahActive && isPlaying ? "pause" : "play"
-                          } Ayah ${topBismillah.number}`}
+                          } Bismillah`}
                         >
                           {topBismillah.text}
                         </p>
@@ -790,67 +876,103 @@ export function ReaderPage() {
                       </article>
                     )}
 
-                    {translation === "none" ? (
-                      <div className="mushaf-flow" dir="rtl" lang="ar">
-                        {bodyAyahs.map((a, i) => {
-                          const idx = i + bodyOffset;
-                          const isActive = activeTrackIndex === idx;
-                          const favAyah = isAyahFavorite(id, a.number);
-                          return (
-                            <span
-                              key={a.number}
-                              ref={(el) => {
-                                ayahRefs.current[idx] = el;
-                              }}
-                              className={`mushaf-ayah-inline${
-                                isActive ? " active" : ""
-                              }`}
-                            >
+                    {translation === "none" || !verseByVerse ? (
+                      <>
+                        <div className="mushaf-flow" dir="rtl" lang="ar">
+                          {bodyAyahs.map((a, i) => {
+                            const idx = i + bodyOffset;
+                            const isActive = activeTrackIndex === idx;
+                            const favAyah = isAyahFavorite(id, a.number);
+                            return (
                               <span
-                                className="mushaf-ayah-text"
-                                role="button"
-                                tabIndex={0}
-                                onClick={() => handleAyahAudioClick(idx)}
-                                onKeyDown={(e) => {
-                                  if (e.key === "Enter" || e.key === " ") {
-                                    e.preventDefault();
-                                    handleAyahAudioClick(idx);
-                                  }
+                                key={a.number}
+                                ref={(el) => {
+                                  ayahRefs.current[idx] = el;
                                 }}
-                                title={`Tap to ${
-                                  isActive && isPlaying ? "pause" : "play"
-                                } Ayah ${a.number}`}
-                              >
-                                {a.text}
-                              </span>{" "}
-                              <button
-                                type="button"
-                                className={`mushaf-ayah-num${
-                                  favAyah ? " bookmarked" : ""
-                                }`}
-                                onClick={() =>
-                                  toggleFavoriteAyah({
-                                    surahId: id,
-                                    surahName: surah.englishName,
-                                    ayahNumber: a.number,
-                                    text: a.text,
-                                  })
-                                }
-                                aria-label={
-                                  favAyah
-                                    ? `Remove Ayah ${a.number} bookmark`
-                                    : `Bookmark Ayah ${a.number}`
-                                }
-                                title={`Ayah ${a.number} — tap to ${
-                                  favAyah ? "unbookmark" : "bookmark"
+                                className={`mushaf-ayah-inline${
+                                  isActive ? " active" : ""
                                 }`}
                               >
-                                {a.number}
-                              </button>{" "}
-                            </span>
-                          );
-                        })}
-                      </div>
+                                <span
+                                  className="mushaf-ayah-text"
+                                  role="button"
+                                  tabIndex={0}
+                                  onClick={() => handleAyahAudioClick(idx)}
+                                  onKeyDown={(e) => {
+                                    if (e.key === "Enter" || e.key === " ") {
+                                      e.preventDefault();
+                                      handleAyahAudioClick(idx);
+                                    }
+                                  }}
+                                  title={`Tap to ${
+                                    isActive && isPlaying ? "pause" : "play"
+                                  } Ayah ${a.number}`}
+                                >
+                                  {a.text}
+                                </span>{" "}
+                                <button
+                                  type="button"
+                                  className={`mushaf-ayah-num${
+                                    favAyah ? " bookmarked" : ""
+                                  }`}
+                                  onClick={() =>
+                                    toggleFavoriteAyah({
+                                      surahId: id,
+                                      surahName: surah.englishName,
+                                      ayahNumber: a.number,
+                                      text: a.text,
+                                    })
+                                  }
+                                  aria-label={
+                                    favAyah
+                                      ? `Remove Ayah ${a.number} bookmark`
+                                      : `Bookmark Ayah ${a.number}`
+                                  }
+                                  title={`Ayah ${a.number} — tap to ${
+                                    favAyah ? "unbookmark" : "bookmark"
+                                  }`}
+                                >
+                                  {a.number}
+                                </button>{" "}
+                              </span>
+                            );
+                          })}
+                        </div>
+
+                        {translation !== "none" && (
+                          <div
+                            className={`mushaf-translation-flow${
+                              translation === "ur" ? " rtl" : ""
+                            }`}
+                            dir={translation === "ur" ? "rtl" : "ltr"}
+                            lang={translation}
+                          >
+                            {bodyAyahs.map((a, i) => {
+                              const idx = i + bodyOffset;
+                              const isActive = activeTrackIndex === idx;
+                              const tText =
+                                translation === "en"
+                                  ? a.enTranslation
+                                  : a.urTranslation;
+                              if (!tText) return null;
+                              return (
+                                <span
+                                  key={a.number}
+                                  className={`mushaf-trans-inline${
+                                    isActive ? " active" : ""
+                                  }`}
+                                  onClick={() => handleAyahAudioClick(idx)}
+                                >
+                                  <span className="mushaf-trans-num">
+                                    ({a.number})
+                                  </span>{" "}
+                                  {tText}{" "}
+                                </span>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </>
                     ) : (
                       bodyAyahs.map((a, i) => {
                         const idx = i + bodyOffset;

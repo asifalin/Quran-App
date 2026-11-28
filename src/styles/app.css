@@ -664,7 +664,7 @@ button:disabled {
   background-color: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.16);
   direction: rtl;
-  text-align: justify;
+  text-align: center;
   font-family: var(--verse-arabic-font, var(--font-arabic));
   font-size: var(--arabic-font-size, 30px);
   line-height: calc(var(--arabic-font-size, 30px) * 2.1);
@@ -753,7 +753,7 @@ button:disabled {
   font-family: var(--verse-arabic-font, var(--font-arabic));
   font-size: var(--arabic-font-size, 30px);
   color: #ffffff;
-  text-align: right;
+  text-align: center;
   direction: rtl;
   line-height: var(--arabic-line-height, 60px);
   flex: 1 1 auto;
@@ -2018,4 +2018,453 @@ button:disabled {
   line-height: 28px;
   color: #fde68a;
   font-weight: 600;
+  margin: 0;
+  text-align: center;
 }
+
+.qari-bismillah-preview {
+  margin-top: 4px;
+  padding: 16px 14px;
+  border-radius: 16px;
+  background-color: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.setting-bismillah-text {
+  font-size: 28px;
+  line-height: 46px;
+  text-align: center;
+}
+
+.qari-preview-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.qari-saved-notice {
+  margin: 0;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background-color: rgba(34, 197, 94, 0.18);
+  border: 1px solid rgba(74, 222, 128, 0.4);
+  color: #bbf7d0;
+  font-family: var(--font-urdu);
+  font-size: 14px;
+  line-height: 26px;
+}
+
+/* Compact Arrow Audio Bar */
+.audio-bar-compact {
+  margin: 10px auto 14px;
+  padding: 8px 14px;
+  border-radius: 20px;
+  background-color: rgba(255, 255, 255, 0.09);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.audio-compact-main {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.audio-play-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 7px 18px;
+  border-radius: 999px;
+  background-color: #0a3dbe;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 18px;
+  box-shadow: 0 4px 12px rgba(10, 61, 190, 0.35);
+  transition: opacity 0.15s ease, transform 0.12s ease;
+}
+
+.audio-play-pill:hover {
+  opacity: 0.94;
+}
+
+.audio-play-arrow {
+  font-size: 13px;
+  line-height: 1;
+}
+
+.audio-speed-chip {
+  padding: 5px 11px;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.14);
+  color: #fde68a;
+  font-size: 12px;
+  font-weight: 700;
+  transition: background-color 0.15s ease;
+}
+
+.audio-speed-chip:hover {
+  background-color: rgba(255, 255, 255, 0.24);
+}
+
+.audio-expand-arrow {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.14);
+  color: #e4ecff;
+  font-size: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.18s ease, background-color 0.15s ease;
+}
+
+.audio-expand-arrow:hover {
+  background-color: rgba(255, 255, 255, 0.24);
+}
+
+.audio-expand-arrow.open {
+  transform: rotate(180deg);
+  background-color: rgba(10, 61, 190, 0.55);
+}
+
+.audio-compact-meta {
+  margin: 0;
+  font-size: 12px;
+  color: #dbeafe;
+  opacity: 0.88;
+  text-align: center;
+}
+
+.audio-compact-drawer {
+  width: 100%;
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Saved Pause/Reading Bookmark Banner */
+.resume-bookmark-banner {
+  width: 100%;
+  margin-top: 14px;
+  margin-bottom: 6px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background-color: rgba(251, 191, 36, 0.14);
+  border: 1px solid rgba(251, 191, 36, 0.36);
+  color: #fde68a;
+  font-family: var(--font-urdu);
+  font-size: 15px;
+  line-height: 28px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.resume-bookmark-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Continuous Joined Translation Flow */
+.mushaf-translation-flow {
+  margin-top: 12px;
+  padding: 18px 22px;
+  border-radius: 20px;
+  background-color: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  font-size: var(--translation-font-size, 18px);
+  line-height: 1.85;
+  color: #fdbbbb;
+  text-align: center;
+}
+
+.mushaf-translation-flow.rtl {
+  direction: rtl;
+  font-family: var(--font-urdu);
+  line-height: calc(var(--translation-font-size, 19px) * 1.95);
+}
+
+.mushaf-trans-inline {
+  display: inline;
+  cursor: pointer;
+  border-radius: 6px;
+  padding: 1px 3px;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.mushaf-trans-inline:hover {
+  color: #ffffff;
+}
+
+.mushaf-trans-inline.active {
+  background-color: rgba(10, 61, 190, 0.45);
+  color: #ffffff;
+}
+
+.mushaf-trans-num {
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  color: #fde68a;
+}
+
+/* Urdu Card Titles & RTL Portal Rows */
+.surah-card-inner-rtl {
+  align-items: center;
+  text-align: center;
+  width: 100%;
+}
+
+.surah-card-urdu-title {
+  margin-top: 4px;
+  font-family: var(--font-urdu);
+  font-size: 17px;
+  line-height: 32px;
+  font-weight: 700;
+  color: #fde68a;
+  text-align: center;
+}
+
+.portal-row-rtl {
+  text-align: right;
+}
+
+.portal-row-ur-main {
+  font-family: var(--font-urdu);
+  font-size: 16px;
+  line-height: 30px;
+  font-weight: 600;
+  color: #f8faff;
+  text-align: right;
+  flex: 1 1 auto;
+}
+
+.dua-reader-title-ur {
+  font-family: var(--font-urdu);
+  font-size: 28px;
+  line-height: 48px;
+  text-align: center;
+}
+
+/* 3-line Clamped Expandable Intro / Merits */
+.merits-card.clickable {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.merits-card.clickable:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+.merits-text.rtl {
+  font-family: var(--font-urdu);
+  font-size: 15px;
+  line-height: 28px;
+  text-align: center;
+  color: #fde68a;
+}
+
+.merits-text.clamped {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.merits-toggle-hint {
+  margin-top: 6px;
+  font-family: var(--font-urdu);
+  font-size: 12px;
+  font-weight: 700;
+  color: #93c5fd;
+}
+
+/* Centered Urdu / English Prose Reader (e.g. Taqibaat, Namaz instructions) */
+.prose-reader-card {
+  width: 100%;
+  margin-top: 12px;
+  padding: 20px 22px;
+  border-radius: 22px;
+  background-color: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.prose-reader-para {
+  margin: 0;
+  width: 100%;
+  text-align: center;
+  font-size: var(--translation-font-size, 18px);
+  line-height: 1.8;
+  color: #f1f5f9;
+  cursor: pointer;
+  border-radius: 10px;
+  padding: 4px 8px;
+  transition: background-color 0.15s ease;
+}
+
+.prose-reader-para.rtl {
+  font-family: var(--font-urdu);
+  font-size: var(--translation-font-size, 19px);
+  line-height: 2.15;
+  color: #f8faff;
+}
+
+.prose-reader-para.active {
+  background-color: rgba(10, 61, 190, 0.42);
+}
+
+.dua-centered-ur {
+  text-align: center !important;
+}
+
+.dua-centered-panel {
+  align-items: center;
+  text-align: center;
+}
+
+.nahj-item-btn {
+  cursor: pointer;
+}
+
+/* Per-Hikmat Audio Bar */
+.hikam-audio-bar {
+  width: 100%;
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  direction: rtl;
+}
+
+.hikam-audio-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background-color: rgba(10, 61, 190, 0.52);
+  border: 1px solid rgba(147, 197, 253, 0.35);
+  color: #ffffff;
+  font-family: var(--font-urdu);
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 22px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.hikam-audio-btn:hover {
+  background-color: rgba(10, 61, 190, 0.8);
+}
+
+.hikam-audio-btn.active {
+  background-color: #0a3dbe;
+  border-color: #fbbf24;
+  color: #fde68a;
+  box-shadow: 0 3px 10px rgba(10, 61, 190, 0.45);
+}
+
+.hikam-speed-btn {
+  padding: 4px 11px;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  color: #fde68a;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 20px;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.hikam-speed-btn:hover {
+  background-color: rgba(255, 255, 255, 0.25);
+}
+
+.nahj-section-audio-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.nahj-audio-progress {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background-color: rgba(251, 191, 36, 0.16);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  color: #fde68a;
+  font-family: var(--font-urdu);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.nahj-trans-header-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.nahj-only-trans-audio {
+  margin-top: 4px;
+}
+
+.clickable-para {
+  cursor: pointer;
+  border-radius: 10px;
+  padding: 4px 8px;
+  transition: background-color 0.15s ease;
+}
+
+.clickable-para:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.clickable-para.active {
+  background-color: rgba(10, 61, 190, 0.42);
+}
+

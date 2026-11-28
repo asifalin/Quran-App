@@ -9,6 +9,7 @@ export function BottomNav() {
     pathname.startsWith("/reader") ||
     pathname.startsWith("/duas") ||
     pathname.startsWith("/dua") ||
+    pathname.startsWith("/books") ||
     pathname.startsWith("/nahj") ||
     pathname.startsWith("/masail");
 

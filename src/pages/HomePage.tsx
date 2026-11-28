@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { SurahCard } from "@/components/SurahCard";
 import { useAppSettings } from "@/context/AppSettingsContext";
 import { SURAH_LIST } from "@/data/surah-list";
 import pagesBg from "@/assets/images/pages.png";
+import { useScrollMemory, useSmartBack } from "@/utils/scrollRestore";
 
 type BrowseMode = "surahs" | "paras";
 
@@ -55,6 +56,8 @@ export function HomePage() {
   const mode: BrowseMode = tabParam === "paras" ? "paras" : "surahs";
   const [juzList, setJuzList] = useState<JuzEntry[]>([]);
   const [loadingJuz, setLoadingJuz] = useState(false);
+  const handleBack = useSmartBack("/");
+  useScrollMemory(`quran-${mode}`, mode === "surahs" || !loadingJuz);
 
   useEffect(() => {
     if (mode !== "paras" || juzList.length > 0) return;
@@ -142,9 +145,13 @@ export function HomePage() {
       <img src={pagesBg} alt="" className="home-bg-image" />
       <main className="home-safe-area">
         <header className="top-header reader-header-fixed">
-          <Link to="/" className="reader-back-link">
-            ← Home
-          </Link>
+          <button
+            type="button"
+            className="reader-back-link"
+            onClick={handleBack}
+          >
+            ← Back
+          </button>
           <div className="top-header-badge">
             <span className="top-header-badge-text">
               {mode === "paras"

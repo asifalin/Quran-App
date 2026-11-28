@@ -11,9 +11,10 @@ import {
   QURAN_RECITERS,
 } from "@/data/reciters";
 import {
-  fetchAndCacheAudioObjectUrl,
+  getImmediateAudioSrc,
   getOfflineTextSyncCount,
   prefetchAllOfflineTextData,
+  warmAudioCache,
 } from "@/utils/offlineCache";
 
 const ARABIC_FONTS: Array<{ value: ArabicFontOption; label: string }> = [
@@ -36,7 +37,6 @@ export function SettingsPage() {
   const [previewError, setPreviewError] = useState<string | null>(null);
   const [savedQariNotice, setSavedQariNotice] = useState<string | null>(null);
   const previewAudioRef = useRef<HTMLAudioElement | null>(null);
-  const previewObjUrlRef = useRef<string | null>(null);
   const previewTokenRef = useRef(0);
 
   const [offlineCount, setOfflineCount] = useState<number>(0);
@@ -78,12 +78,9 @@ export function SettingsPage() {
       previewAudioRef.current.pause();
       previewAudioRef.current.onended = null;
       previewAudioRef.current.onerror = null;
+      previewAudioRef.current.onplaying = null;
       previewAudioRef.current.src = "";
       previewAudioRef.current = null;
-    }
-    if (previewObjUrlRef.current) {
-      URL.revokeObjectURL(previewObjUrlRef.current);
-      previewObjUrlRef.current = null;
     }
     setPreviewPlaying(false);
     setPreviewLoading(false);
@@ -105,52 +102,77 @@ export function SettingsPage() {
     };
   }, []);
 
-  async function playBismillahForReciter(reciterId: string) {
+  function playBismillahForReciter(reciterId: string) {
     stopPreviewAudio();
     const token = ++previewTokenRef.current;
     setPreviewError(null);
     setPreviewLoading(true);
-    try {
-      const reciter = getReciterById(reciterId);
-      const sampleUrl = `${reciter.baseUrl}001001.mp3`;
-      const resolved = await fetchAndCacheAudioObjectUrl(sampleUrl);
-      if (previewTokenRef.current !== token) {
-        if (resolved.revoke) URL.revokeObjectURL(resolved.src);
-        return;
-      }
-      if (resolved.revoke) {
-        previewObjUrlRef.current = resolved.src;
-      }
-      const audio = new Audio(resolved.src);
+
+    const reciter = getReciterById(reciterId);
+    const sampleUrl = `${reciter.baseUrl}001001.mp3`;
+    const immediateSrc = getImmediateAudioSrc(sampleUrl);
+
+    const startAudio = (srcUrl: string, allowProxyFallback: boolean) => {
+      const audio = new Audio(srcUrl);
+      audio.preload = "auto";
       previewAudioRef.current = audio;
+
+      audio.onplaying = () => {
+        if (previewTokenRef.current === token) {
+          setPreviewLoading(false);
+          setPreviewPlaying(true);
+          warmAudioCache(sampleUrl);
+        }
+      };
+
       audio.onended = () => {
         if (previewTokenRef.current === token) {
           stopPreviewAudio();
         }
       };
+
       audio.onerror = () => {
-        if (previewTokenRef.current === token) {
-          stopPreviewAudio();
-          setPreviewError("Could not load Bismillah audio. Check connection.");
+        if (previewTokenRef.current !== token) return;
+        if (allowProxyFallback && !srcUrl.startsWith("/api/audio-proxy")) {
+          startAudio(`/api/audio-proxy?url=${encodeURIComponent(sampleUrl)}`, false);
+          return;
         }
-      };
-      await audio.play();
-      if (previewTokenRef.current === token) {
-        setPreviewLoading(false);
-        setPreviewPlaying(true);
-      }
-    } catch {
-      if (previewTokenRef.current === token) {
         stopPreviewAudio();
-        setPreviewError("Tap Listen Bismillah to hear this Qari.");
-      }
-    }
+        setPreviewError("Could not load Bismillah audio. Check connection.");
+      };
+
+      audio
+        .play()
+        .then(() => {
+          if (previewTokenRef.current === token) {
+            setPreviewLoading(false);
+            setPreviewPlaying(true);
+          }
+        })
+        .catch(() => {
+          if (previewTokenRef.current !== token) return;
+          if (allowProxyFallback && !srcUrl.startsWith("/api/audio-proxy")) {
+            startAudio(`/api/audio-proxy?url=${encodeURIComponent(sampleUrl)}`, false);
+            return;
+          }
+          stopPreviewAudio();
+          setPreviewError("Tap بسم اللہ سنیں to hear this Qari.");
+        });
+    };
+
+    startAudio(immediateSrc, true);
+  }
+
+  function handleSelectQari(nextId: string) {
+    setPendingReciter(nextId);
+    setSavedQariNotice(null);
+    void playBismillahForReciter(nextId);
   }
 
   function handleSaveReciter() {
     updateSettings({ selectedReciter: pendingReciter });
     setSavedQariNotice(
-      `✓ ${activePreviewReciter.urduName} محفوظ ہو گئے — اب تمام سورتیں انہی کی آواز میں چلیں گی`
+      `✓ ${activePreviewReciter.urduName} محفوظ ہو گئے — اب تمام سورتیں انہی کی آواز میں تلاوت ہوں گی`
     );
     void playBismillahForReciter(pendingReciter);
   }
@@ -184,7 +206,7 @@ export function SettingsPage() {
             الإعدادات
           </h1>
           <p className="top-header-subtitle">
-            Select Quran Qari, adjust font sizes, default language & Offline Pack
+            Select Quran Qari (listen Bismillah preview &amp; save), fonts &amp; Offline Library
           </p>
           <div className="top-header-actions">
             <PWAInstallButton />
@@ -213,12 +235,7 @@ export function SettingsPage() {
           <select
             aria-label="Select Quran Reciter"
             value={pendingReciter}
-            onChange={(e) => {
-              const nextId = e.target.value;
-              setPendingReciter(nextId);
-              setSavedQariNotice(null);
-              void playBismillahForReciter(nextId);
-            }}
+            onChange={(e) => handleSelectQari(e.target.value)}
             className="glass-select setting-full-select"
           >
             {filteredReciters.length === 0 ? (
@@ -269,7 +286,7 @@ export function SettingsPage() {
                 {previewLoading
                   ? "Loading Bismillah…"
                   : previewPlaying
-                  ? "⏹ Stop Bismillah"
+                  ? "⏹ بسم اللہ روکیں"
                   : "▶ بسم اللہ سنیں"}
               </button>
               <button
@@ -282,8 +299,8 @@ export function SettingsPage() {
                   : "✓ محفوظ شدہ قاری (Saved)"}
               </button>
             </div>
-            <p className="status-text" style={{ margin: 0, textAlign: "center" }}>
-              Active Qari for all Surahs: {savedReciter.urduName} ({savedReciter.name})
+            <p className="status-text" style={{ margin: 0, textAlign: "center" }} dir="rtl">
+              تمام سورتوں کے لیے منتخب قاری: {savedReciter.urduName} ({savedReciter.name})
             </p>
             {savedQariNotice && (
               <p className="qari-saved-notice" dir="rtl">
@@ -471,23 +488,23 @@ export function SettingsPage() {
               onClick={resetDisplaySettings}
               className="surah-nav-btn"
             >
-              Reset Font & Display Settings
+              Reset Font &amp; Display Settings
             </button>
           </div>
         </section>
 
         <section className="glass-panel settings-group">
           <div className="setting-row-head">
-            <h2 className="section-heading">Offline Quran & Duas Pack</h2>
+            <h2 className="section-heading">Offline Quran &amp; Duas Pack</h2>
             <span className="setting-value-badge">
               {offlineCount}/114 Surahs
             </span>
           </div>
           <p className="status-text" style={{ marginTop: 0 }}>
-            All 114 Surahs (Arabic, Urdu & English), 30 Paras, Mafatih al-Jinan,
-            Wazaif, Tehzeeb ul Islam, Risalat al-Huquq, Ahadith, all 28 Munajat,
-            54 Sahifa Sajjadiya, Nahj al-Balagha (with Urdu) & Tauzih ul Masail
-            work offline. Tap below to sync everything on this device.
+            All 114 Surahs (Arabic, Urdu &amp; English), 30 Paras, Mafatih al-Jinan,
+            Wazaif, Sahifa Sajjadiya, Tehzeeb ul Islam, Risalat al-Huquq, Ahadith,
+            all 28 Munajat, Nahj al-Balagha &amp; Tauzih ul Masail work offline.
+            Tap below to sync everything on this device.
           </p>
           <div>
             <button

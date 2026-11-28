@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { MainPortalPage } from "@/pages/MainPortalPage";
 import { HomePage } from "@/pages/HomePage";
@@ -15,23 +14,8 @@ import { FavoritesPage } from "@/pages/FavoritesPage";
 import { SettingsPage } from "@/pages/SettingsPage";
 import { BottomNav } from "@/components/BottomNav";
 import { AppSettingsProvider } from "@/context/AppSettingsContext";
-import {
-  getOfflineTextSyncCount,
-  prefetchAllOfflineTextData,
-} from "@/utils/offlineCache";
 
 export default function App() {
-  useEffect(() => {
-    if (!navigator.onLine) return;
-    const timer = window.setTimeout(async () => {
-      const count = await getOfflineTextSyncCount();
-      if (count < 114) {
-        await prefetchAllOfflineTextData();
-      }
-    }, 1500);
-    return () => window.clearTimeout(timer);
-  }, []);
-
   return (
     <AppSettingsProvider>
       <BrowserRouter>

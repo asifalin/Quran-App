@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import pagesBg from "@/assets/images/pages.png";
+import { useScrollMemory, useSmartBack } from "@/utils/scrollRestore";
 
 type MarjaId = "khamenei" | "sistani";
 type MasailLang = "ur" | "en";
@@ -52,6 +53,9 @@ export function MasailPage() {
   );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const listScrollRef = useRef(0);
+  const handleBack = useSmartBack("/");
+  useScrollMemory(`masail-${marja}`, !loading);
 
   useEffect(() => {
     const paramMarja = searchParams.get("marja");
@@ -80,7 +84,10 @@ export function MasailPage() {
       })
       .then((data) => {
         if (!mounted) return;
-        setChaptersByMarja((prev) => ({ ...prev, [marja]: data }));
+        const nonEmpty = data.filter(
+          (ch) => (ch.ur && ch.ur.length > 0) || (ch.en && ch.en.length > 0)
+        );
+        setChaptersByMarja((prev) => ({ ...prev, [marja]: nonEmpty }));
         setLoading(false);
       })
       .catch((err: unknown) => {
@@ -133,9 +140,13 @@ export function MasailPage() {
       <main className="reader-content">
         <div className="reader-page">
           <header className="reader-header-fixed">
-            <Link to="/" className="reader-back-link">
-              ← Home
-            </Link>
+            <button
+              type="button"
+              className="reader-back-link"
+              onClick={handleBack}
+            >
+              ← Back
+            </button>
             <h1 className="reader-header-title" dir="rtl">
               توضیح المسائل
             </h1>
@@ -200,9 +211,14 @@ export function MasailPage() {
                 <button
                   type="button"
                   className="surah-nav-btn"
-                  onClick={() => setSelectedChapter(null)}
+                  onClick={() => {
+                    setSelectedChapter(null);
+                    requestAnimationFrame(() =>
+                      window.scrollTo(0, listScrollRef.current)
+                    );
+                  }}
                 >
-                  ← All Chapters
+                  ← تمام ابواب
                 </button>
                 <span className="setting-value-badge">
                   {activeParagraphs.length} Paragraphs
@@ -254,7 +270,11 @@ export function MasailPage() {
                         key={ch.id}
                         type="button"
                         className="portal-row"
-                        onClick={() => setSelectedChapter(ch)}
+                        onClick={() => {
+                          listScrollRef.current = window.scrollY;
+                          setSelectedChapter(ch);
+                          window.scrollTo(0, 0);
+                        }}
                       >
                         <div className="portal-row-left">
                           <span className="portal-row-num">{idx + 1}</span>
