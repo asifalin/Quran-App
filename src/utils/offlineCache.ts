@@ -1,0 +1,218 @@
+const AUDIO_CACHE_NAME = "quran-offline-audio-v1";
+const DATA_CACHE_NAME = "quran-offline-data-v1";
+
+async function fetchPlayableAudioResponse(url: string): Promise<Response | null> {
+  // Use direct CORS when supported (verses.quran.com), otherwise use same-origin proxy
+  const needsProxy = url.includes("r2.dev") || url.includes("duas.org");
+
+  if (!needsProxy) {
+    try {
+      const direct = await fetch(url, { mode: "cors" });
+      if (direct.ok) return direct;
+    } catch {
+      // Fall through to proxy
+    }
+  }
+
+  try {
+    const proxied = await fetch(
+      `/api/audio-proxy?url=${encodeURIComponent(url)}`
+    );
+    if (proxied.ok) return proxied;
+  } catch {
+    // Ignore proxy failure
+  }
+
+  return null;
+}
+
+export async function getCachedAudioObjectUrl(
+  url: string
+): Promise<string | null> {
+  if (typeof caches === "undefined") return null;
+  try {
+    const cache = await caches.open(AUDIO_CACHE_NAME);
+    const match = await cache.match(url);
+    if (!match) return null;
+    const blob = await match.blob();
+    if (blob.size === 0) return null;
+    return URL.createObjectURL(blob);
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchAndCacheAudioObjectUrl(
+  url: string
+): Promise<{ src: string; revoke: boolean; fromCache: boolean }> {
+  // 1. Check CacheStorage first (works 100% offline)
+  const cachedUrl = await getCachedAudioObjectUrl(url);
+  if (cachedUrl) {
+    return { src: cachedUrl, revoke: true, fromCache: true };
+  }
+
+  // 2. If online, fetch full 200 response (via CORS or proxy) & store in CacheStorage
+  if (typeof caches !== "undefined" && navigator.onLine) {
+    try {
+      const res = await fetchPlayableAudioResponse(url);
+      if (res && res.ok) {
+        const buffer = await res.arrayBuffer();
+        const contentType = res.headers.get("content-type") || "audio/mpeg";
+        const cache = await caches.open(AUDIO_CACHE_NAME);
+        await cache.put(
+          url,
+          new Response(buffer, {
+            status: 200,
+            headers: { "Content-Type": contentType },
+          })
+        );
+        const blob = new Blob([buffer], { type: contentType });
+        return {
+          src: URL.createObjectURL(blob),
+          revoke: true,
+          fromCache: false,
+        };
+      }
+    } catch {
+      // Fall back below
+    }
+  }
+
+  // 3. Online streaming fallback (if offline and not cached, caller handles error)
+  return { src: url, revoke: false, fromCache: false };
+}
+
+export async function countCachedAudioUrls(urls: string[]): Promise<number> {
+  if (typeof caches === "undefined" || urls.length === 0) return 0;
+  try {
+    const cache = await caches.open(AUDIO_CACHE_NAME);
+    let count = 0;
+    for (const u of urls) {
+      const match = await cache.match(u);
+      if (match) count += 1;
+    }
+    return count;
+  } catch {
+    return 0;
+  }
+}
+
+export async function downloadAudioListOffline(
+  urls: string[],
+  onProgress?: (done: number, total: number) => void
+): Promise<number> {
+  if (typeof caches === "undefined") {
+    throw new Error("Offline Cache API is not supported in this browser.");
+  }
+  const cache = await caches.open(AUDIO_CACHE_NAME);
+  let done = 0;
+  const total = urls.length;
+
+  for (const url of urls) {
+    const existing = await cache.match(url);
+    if (!existing) {
+      const res = await fetchPlayableAudioResponse(url);
+      if (!res || !res.ok) {
+        throw new Error("Failed to download audio file.");
+      }
+      const buffer = await res.arrayBuffer();
+      const contentType = res.headers.get("content-type") || "audio/mpeg";
+      await cache.put(
+        url,
+        new Response(buffer, {
+          status: 200,
+          headers: { "Content-Type": contentType },
+        })
+      );
+    }
+    done += 1;
+    onProgress?.(done, total);
+  }
+
+  return done;
+}
+
+export async function prefetchAllOfflineTextData(
+  onProgress?: (done: number, total: number) => void
+): Promise<number> {
+  if (typeof caches === "undefined") return 0;
+  const cache = await caches.open(DATA_CACHE_NAME);
+
+  const duaIds = [
+    "E31", "E24", "E19", "E20", "E18", "E34", "E29", "E30", "E11",
+    "E27", "E28", "E35", "E26", "E33", "AA10", "AA12", "AC12", "A3",
+    "G4", "AG14", "G1", "G2", "G3", "G13", "G11", "AG18", "G50",
+    "G52", "G73", "AE3", "AP8", "AC1", "E14", "AS20", "H17", "AA5",
+    "E4", "E8", "E10", "E15", "E21", "E1", "E6", "E9", "AA11", "E12",
+    "AS31", "AS15", "AS24", "G51", "G53", "G55", "G56", "G59", "G60",
+    "G12", "G14", "G75", "AH9", "AL1", "AQ5", "AL8", "AE17",
+  ];
+
+  const munajatIds = [
+    ...Array.from({ length: 27 }, (_, i) => `H${i + 1}`),
+    "Y4",
+  ];
+  const sahifaIds = Array.from({ length: 54 }, (_, i) => `AS${i + 1}`);
+  const allDuaIds = Array.from(new Set([...duaIds, ...munajatIds, ...sahifaIds]));
+
+  const urls: string[] = [
+    "/",
+    "/quran",
+    "/duas",
+    "/favorites",
+    "/nahj",
+    "/masail",
+    "/qibla",
+    "/calendar",
+    "/tasbih",
+    "/settings",
+    "/data/juzs.json",
+    "/data/zikr-index.json",
+    "/data/nahj/khutab.json",
+    "/data/nahj/kutub.json",
+    "/data/nahj/hikam.json",
+    "/data/masail/khamenei.json",
+    "/data/masail/sistani.json",
+    ...Array.from({ length: 114 }, (_, i) => `/data/surahs/${i + 1}.json`),
+    ...allDuaIds.map((id) => `/data/duas/${id}.json`),
+  ];
+
+  let done = 0;
+  const total = urls.length;
+  const batchSize = 10;
+
+  for (let i = 0; i < urls.length; i += batchSize) {
+    const slice = urls.slice(i, i + batchSize);
+    await Promise.all(
+      slice.map(async (u) => {
+        try {
+          const hit = await cache.match(u);
+          if (!hit) {
+            const res = await fetch(u);
+            if (res.ok) {
+              await cache.put(u, res);
+            }
+          }
+        } catch {
+          // ignore individual failure
+        } finally {
+          done += 1;
+          onProgress?.(done, total);
+        }
+      })
+    );
+  }
+
+  return done;
+}
+
+export async function getOfflineTextSyncCount(): Promise<number> {
+  if (typeof caches === "undefined") return 0;
+  try {
+    const cache = await caches.open(DATA_CACHE_NAME);
+    const keys = await cache.keys();
+    return keys.filter((k) => k.url.includes("/data/surahs/")).length;
+  } catch {
+    return 0;
+  }
+}
