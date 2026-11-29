@@ -1,0 +1,98 @@
+[
+  {
+    "id": "M1",
+    "title": "1. Muharram al-Haram",
+    "urduTitle": "۱۔ محرم الحرام — اعمالِ ماہِ عزا و عاشوراء",
+    "arabic": "أعمال شهر محرم الحرام",
+    "subtitle": "1st Muharram, 1-9 Fasting, Shab-e-Ashoor, Ashura & 25th Muharram",
+    "to": "/books?book=monthly-amaal&ch=0"
+  },
+  {
+    "id": "M2",
+    "title": "2. Safar al-Muzaffar",
+    "urduTitle": "۲۔ صفر المظفر — اربعین، ۲۸ صفر و شہادتِ رضاؑ",
+    "arabic": "أعمال شهر صفر المظفر",
+    "subtitle": "Sadaqah for safety, 20 Safar Arbaeen, 28 Safar & Imam Reza (a.s.)",
+    "to": "/books?book=monthly-amaal&ch=1"
+  },
+  {
+    "id": "M3",
+    "title": "3. Rabi al-Awwal",
+    "urduTitle": "۳۔ ربیع الاول — ہجرتِ نبویﷺ، ۸ و ۱۷ ربیع الاول",
+    "arabic": "أعمال شهر ربيع الأول",
+    "subtitle": "1st Hijrah, 8th Imam Askari, 9th Eid-e-Zahra & 17th Milad al-Nabi",
+    "to": "/books?book=monthly-amaal&ch=2"
+  },
+  {
+    "id": "M4",
+    "title": "4. Rabi al-Thani",
+    "urduTitle": "۴۔ ربیع الثانی — ولادتِ امام حسن عسکریؑ و اعمال",
+    "arabic": "أعمال شهر ربيع الثاني",
+    "subtitle": "1st of month prayer & 8/10 Rabi al-Thani Wiladat Imam Askari (a.s.)",
+    "to": "/books?book=monthly-amaal&ch=3"
+  },
+  {
+    "id": "M5",
+    "title": "5. Jumada al-Ula",
+    "urduTitle": "۵۔ جمادی الاول — ولادتِ حضرت زینبؑ و ایامِ فاطمیہ اولیٰ",
+    "arabic": "أعمال شهر جمادى الأولى",
+    "subtitle": "5th Wiladat Lady Zainab (s.a.) & 13-15 Ayyam-e-Fatimiyah",
+    "to": "/books?book=monthly-amaal&ch=4"
+  },
+  {
+    "id": "M6",
+    "title": "6. Jumada al-Thani",
+    "urduTitle": "۶۔ جمادی الثانی — ۳ جمادی الثانی و ۲۰ جمادی الثانی",
+    "arabic": "أعمال شهر جمادى الثانية",
+    "subtitle": "3rd Shahadat & 20th Wiladat of Lady Fatimah al-Zahra (s.a.)",
+    "to": "/books?book=monthly-amaal&ch=5"
+  },
+  {
+    "id": "M7",
+    "title": "7. Rajab al-Murajjab",
+    "urduTitle": "۷۔ رجب المرجب — رغائب، ۱۳، ۱۵ و ۲۷ رجب",
+    "arabic": "أعمال شهر رجب المرجب",
+    "subtitle": "Laylatul Raghaib, 13th Wiladat Ali (a.s.), 15th Umm-e-Dawood & 27th Mab'ath",
+    "to": "/books?book=monthly-amaal&ch=6"
+  },
+  {
+    "id": "M8",
+    "title": "8. Sha'ban al-Muazzam",
+    "urduTitle": "۸۔ شعبان المعظم — ۳، ۴، ۵ اور ۱۵ شعبان",
+    "arabic": "أعمال شهر شعبان المعظم",
+    "subtitle": "Salawat Shabaniyah, 3rd Husayn (a.s.) & 15th Shab-e-Barat",
+    "to": "/books?book=monthly-amaal&ch=7"
+  },
+  {
+    "id": "M9",
+    "title": "9. Ramadan al-Mubarak",
+    "urduTitle": "۹۔ رمضان المبارک — روزے، سحر و شبہائے قدر",
+    "arabic": "أعمال شهر رمضان المبارك",
+    "subtitle": "Daily prayers, 15th Ramadan & 19/21/23 Laylatul Qadr Amaal",
+    "to": "/books?book=monthly-amaal&ch=8"
+  },
+  {
+    "id": "M10",
+    "title": "10. Shawwal al-Mukarram",
+    "urduTitle": "۱۰۔ شوال المکرم — عید الفطر، ۶ روزے و ۲۵ شوال",
+    "arabic": "أعمال شهر شوال المكرم",
+    "subtitle": "Eid al-Fitr, Fitrana, 6 Fastings, 8th Baqi & 25th Imam Sadiq (a.s.)",
+    "to": "/books?book=monthly-amaal&ch=9"
+  },
+  {
+    "id": "M11",
+    "title": "11. Dhul-Qa'dah",
+    "urduTitle": "۱۱۔ ذی القعدہ — ولادتِ رضاؑ، ۲۵ دحوالارض و ۲۹ ذی القعدہ",
+    "arabic": "أعمال شهر ذي القعدة",
+    "subtitle": "11th Wiladat Imam Reza (a.s.), 25th Dahwul Arz & 29th Imam Jawad (a.s.)",
+    "to": "/books?book=monthly-amaal&ch=10"
+  },
+  {
+    "id": "M12",
+    "title": "12. Dhul-Hijjah",
+    "urduTitle": "۱۲۔ ذی الحجہ — عشرۂ اول، عرفہ، عیدِ قربان و عیدِ غدیر",
+    "arabic": "أعمال شهر ذي الحجة",
+    "subtitle": "First 10 Days, 9th Arafah, 10th Eid al-Adha & 18th Eid al-Ghadir",
+    "to": "/books?book=monthly-amaal&ch=11"
+  }
+]

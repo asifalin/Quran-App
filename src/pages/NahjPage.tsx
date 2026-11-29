@@ -1,12 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import pagesBg from "@/assets/images/pages.png";
 import { useAppSettings } from "@/context/AppSettingsContext";
+import { getImmediateAudioSrc, warmAudioCache } from "@/utils/offlineCache";
 import { useScrollMemory, useSmartBack } from "@/utils/scrollRestore";
-import { speakSegmentText, stopSpeech } from "@/utils/speechPlayer";
+import {
+  cleanForTts,
+  playMaleTtsSingleChunk,
+  splitIntoTtsChunks,
+  stopMaleTtsSpeech,
+} from "@/utils/maleTtsPlayer";
 
 type NahjCategory = "khutab" | "kutub" | "hikam";
 type NahjLang = "ur" | "en" | "none";
-type AudioTrack = "ar" | "trans";
+type AudioTrack = "ar" | "ur";
 
 type NahjEntry = {
   number: string;
@@ -15,11 +21,16 @@ type NahjEntry = {
   textAr: string;
   textUr: string;
   textEn: string;
+  audioAr?: string;
+  reciterAr?: string;
+  audioUr?: string;
+  reciterUr?: string;
 };
 
-type AudioChunk = {
+type TimelineSlice = {
   paraIdx: number;
-  text: string;
+  start: number;
+  end: number;
 };
 
 const SPEED_OPTIONS = [0.75, 1, 1.25, 1.5, 2] as const;
@@ -34,66 +45,38 @@ const CATEGORY_TABS: Array<{
   { value: "hikam", labelEn: "Sayings (Hikam)", labelUr: "حکمتیں" },
 ];
 
-function splitTtsChunks(raw: string, maxLen = 160): string[] {
-  const cleaned = raw.replace(/\s+/g, " ").trim();
-  if (!cleaned) return [];
-  if (cleaned.length <= maxLen) return [cleaned];
-
-  const sentences = cleaned.split(/(?<=[.!?،؛۔])\s+/);
-  const chunks: string[] = [];
-  let buffer = "";
-
-  const pushWordSplit = (part: string) => {
-    const words = part.split(" ");
-    let line = "";
-    for (const w of words) {
-      if (!w) continue;
-      if ((line ? `${line} ${w}` : w).length <= maxLen) {
-        line = line ? `${line} ${w}` : w;
-      } else {
-        if (line) chunks.push(line);
-        line = w.length > maxLen ? w.slice(0, maxLen) : w;
-      }
-    }
-    if (line) chunks.push(line);
-  };
-
-  for (const s of sentences) {
-    const candidate = buffer ? `${buffer} ${s}` : s;
-    if (candidate.length <= maxLen) {
-      buffer = candidate;
-    } else {
-      if (buffer) {
-        chunks.push(buffer);
-        buffer = "";
-      }
-      if (s.length <= maxLen) {
-        buffer = s;
-      } else {
-        pushWordSplit(s);
-      }
-    }
-  }
-  if (buffer) chunks.push(buffer);
-  return chunks;
-}
-
-function buildParagraphChunks(rawText: string, maxLen = 160): AudioChunk[] {
+function computeParagraphTimeline(rawText: string): TimelineSlice[] {
   const paras = rawText
     .split(/\n+/)
     .map((p) => p.trim())
     .filter(Boolean);
-  const result: AudioChunk[] = [];
-  paras.forEach((para, paraIdx) => {
-    for (const chunk of splitTtsChunks(para, maxLen)) {
-      result.push({ paraIdx, text: chunk });
-    }
+  if (paras.length === 0) return [];
+  const weights = paras.map((p) => Math.max(20, p.length) + 36);
+  const total = weights.reduce((sum, w) => sum + w, 0) || 1;
+  let acc = 0;
+  return paras.map((_, idx) => {
+    const start = acc / total;
+    acc += weights[idx];
+    const end = acc / total;
+    return { paraIdx: idx, start, end };
   });
-  return result;
 }
 
-function buildTtsUrl(tl: "ar" | "ur" | "en", text: string): string {
-  return `/api/tts?tl=${tl}&q=${encodeURIComponent(text)}`;
+function formatAudioTime(seconds: number): string {
+  if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
+  const total = Math.floor(seconds);
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  if (h > 0) {
+    return `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  }
+  return `${m}:${String(s).padStart(2, "0")}`;
+}
+
+function getTrackUrl(item: NahjEntry, track: AudioTrack): string | null {
+  if (track === "ar") return item.audioAr || null;
+  return item.audioUr || null;
 }
 
 // Single-load module-level cache so switching tabs or revisiting never reloads
@@ -148,31 +131,31 @@ export function NahjPage() {
     key: string;
     track: AudioTrack;
     playing: boolean;
-    chunkIdx: number;
-    totalChunks: number;
+    loading: boolean;
+    currentTime: number;
+    duration: number;
     paraIdx: number;
+    error: string | null;
   } | null>(null);
 
   const listScrollRef = useRef(0);
+  const arParaRefs = useRef<Record<number, HTMLElement | null>>({});
+  const transParaRefs = useRef<Record<number, HTMLElement | null>>({});
   const playbackSpeedRef = useRef<number>(1);
   const playbackRef = useRef<{
     token: number;
     audio: HTMLAudioElement | null;
-    chunks: AudioChunk[];
-    tl: "ar" | "ur" | "en";
-    chunkIdx: number;
+    timeline: TimelineSlice[];
     key: string;
     track: AudioTrack;
-    usingSpeech: boolean;
+    url: string;
   }>({
     token: 0,
     audio: null,
-    chunks: [],
-    tl: "ar",
-    chunkIdx: 0,
+    timeline: [],
     key: "",
     track: "ar",
-    usingSpeech: false,
+    url: "",
   });
 
   const handleBack = useSmartBack("/");
@@ -187,19 +170,21 @@ export function NahjPage() {
 
   function stopNahjAudio() {
     playbackRef.current.token += 1;
+    stopMaleTtsSpeech();
     if (playbackRef.current.audio) {
       playbackRef.current.audio.onended = null;
       playbackRef.current.audio.onerror = null;
       playbackRef.current.audio.onplaying = null;
+      playbackRef.current.audio.oncanplay = null;
+      playbackRef.current.audio.onloadedmetadata = null;
+      playbackRef.current.audio.ontimeupdate = null;
       playbackRef.current.audio.pause();
       playbackRef.current.audio.src = "";
       playbackRef.current.audio = null;
     }
-    playbackRef.current.chunks = [];
-    playbackRef.current.chunkIdx = 0;
+    playbackRef.current.timeline = [];
     playbackRef.current.key = "";
-    playbackRef.current.usingSpeech = false;
-    stopSpeech();
+    playbackRef.current.url = "";
     setActiveAudio(null);
   }
 
@@ -210,11 +195,16 @@ export function NahjPage() {
   }, []);
 
   useEffect(() => {
-    if (playbackRef.current.track === "trans" && activeAudio) {
-      stopNahjAudio();
+    if (!selectedItem || !activeAudio || !activeAudio.playing) return;
+    if (activeAudio.key !== `${category}-${selectedItem.number}`) return;
+    const targetEl =
+      activeAudio.track === "ar"
+        ? arParaRefs.current[activeAudio.paraIdx]
+        : transParaRefs.current[activeAudio.paraIdx];
+    if (targetEl) {
+      targetEl.scrollIntoView({ behavior: "smooth", block: "center" });
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lang]);
+  }, [selectedItem, category, activeAudio?.key, activeAudio?.track, activeAudio?.paraIdx, activeAudio?.playing]);
 
   useEffect(() => {
     if (nahjMemoryCache) {
@@ -248,63 +238,83 @@ export function NahjPage() {
     };
   }, []);
 
-  function playChunkAt(pos: number, token: number) {
-    const state = playbackRef.current;
-    if (state.token !== token) return;
-    if (pos >= state.chunks.length) {
-      stopNahjAudio();
-      return;
-    }
+  async function startMaleAiNahj(
+    item: NahjEntry,
+    track: AudioTrack,
+    startParaIdx = 0
+  ) {
+    const rawText = track === "ar" ? item.textAr : item.textUr;
+    const paras = rawText
+      .split(/\n+/)
+      .map((p) => cleanForTts(p))
+      .filter(Boolean);
+    if (paras.length === 0) return;
 
-    state.chunkIdx = pos;
-    state.usingSpeech = false;
-    const chunk = state.chunks[pos];
+    const key = `${category}-${item.number}`;
+    stopNahjAudio();
+    const token = playbackRef.current.token + 1;
+    playbackRef.current = {
+      token,
+      audio: null,
+      timeline: [],
+      key,
+      track,
+      url: "ai-male",
+    };
 
     setActiveAudio({
-      key: state.key,
-      track: state.track,
+      key,
+      track,
       playing: true,
-      chunkIdx: pos,
-      totalChunks: state.chunks.length,
-      paraIdx: chunk.paraIdx,
+      loading: true,
+      currentTime: 0,
+      duration: 0,
+      paraIdx: startParaIdx,
+      error: null,
     });
 
-    const audio = new Audio(buildTtsUrl(state.tl, chunk.text));
-    audio.playbackRate = playbackSpeedRef.current;
-    state.audio = audio;
-
-    audio.onplaying = () => {
+    const startP = Math.min(Math.max(0, startParaIdx), paras.length - 1);
+    for (let p = startP; p < paras.length; p++) {
       if (playbackRef.current.token !== token) return;
-      for (const offset of [1, 2]) {
-        const nextChunk = state.chunks[pos + offset];
-        if (nextChunk) {
-          fetch(buildTtsUrl(state.tl, nextChunk.text)).catch(() => {});
-        }
-      }
-    };
+      const chunks = splitIntoTtsChunks(paras[p], 220);
+      setActiveAudio((prev) =>
+        prev && prev.key === key && prev.track === track
+          ? { ...prev, paraIdx: p, playing: true }
+          : prev
+      );
 
-    audio.onended = () => {
-      if (playbackRef.current.token !== token) return;
-      playChunkAt(pos + 1, token);
-    };
-
-    const fallbackToSpeech = () => {
-      if (playbackRef.current.token !== token) return;
-      state.audio = null;
-      state.usingSpeech = true;
-      speakSegmentText(
-        chunk.text,
-        state.tl,
-        playbackSpeedRef.current,
-        () => playbackRef.current.token !== token
-      ).then(() => {
+      for (let c = 0; c < chunks.length; c++) {
         if (playbackRef.current.token !== token) return;
-        playChunkAt(pos + 1, token);
-      });
-    };
+        const nextChunk =
+          c + 1 < chunks.length
+            ? { text: chunks[c + 1], lang: track }
+            : p + 1 < paras.length
+            ? { text: splitIntoTtsChunks(paras[p + 1], 220)[0] || "", lang: track }
+            : undefined;
 
-    audio.onerror = fallbackToSpeech;
-    audio.play().catch(fallbackToSpeech);
+        await playMaleTtsSingleChunk(
+          chunks[c],
+          track,
+          () => playbackSpeedRef.current,
+          () => playbackRef.current.token !== token,
+          (el) => {
+            if (playbackRef.current.token === token) {
+              playbackRef.current.audio = el;
+              setActiveAudio((prev) =>
+                prev && prev.key === key && prev.track === track
+                  ? { ...prev, loading: !el }
+                  : prev
+              );
+            }
+          },
+          nextChunk && nextChunk.text ? nextChunk : undefined
+        );
+      }
+    }
+
+    if (playbackRef.current.token === token) {
+      stopNahjAudio();
+    }
   }
 
   function startTrackAt(
@@ -312,83 +322,263 @@ export function NahjPage() {
     track: AudioTrack,
     startParaIdx = 0
   ) {
-    const key = `${category}-${item.number}`;
-    stopNahjAudio();
-
-    let tl: "ar" | "ur" | "en" = "ar";
-    let rawText = item.textAr;
-
-    if (track === "trans") {
-      if (lang === "en" && item.textEn) {
-        tl = "en";
-        rawText = item.textEn;
-      } else if (item.textUr) {
-        tl = "ur";
-        rawText = item.textUr;
-      } else {
-        tl = "en";
-        rawText = item.textEn;
-      }
+    const url = getTrackUrl(item, track);
+    if (!url) {
+      startMaleAiNahj(item, track, startParaIdx);
+      return;
     }
 
-    const chunks = buildParagraphChunks(rawText, 160);
-    if (chunks.length === 0) return;
+    const key = `${category}-${item.number}`;
+    const rawText = track === "ar" ? item.textAr : item.textUr;
+    const timeline = computeParagraphTimeline(rawText);
+    const slice = timeline.find((t) => t.paraIdx === startParaIdx) ?? timeline[0];
+    const seekRatio = startParaIdx > 0 && slice ? slice.start : 0;
 
-    const startChunkIdx =
-      startParaIdx > 0
-        ? Math.max(
-            0,
-            chunks.findIndex((c) => c.paraIdx >= startParaIdx)
-          )
-        : 0;
+    // If same track is already loaded, seek cleanly instead of refetching
+    const existing = playbackRef.current;
+    if (existing.audio && existing.key === key && existing.track === track) {
+      if (Number.isFinite(existing.audio.duration) && existing.audio.duration > 0) {
+        existing.audio.currentTime = Math.min(
+          existing.audio.duration - 0.1,
+          Math.max(0, seekRatio * existing.audio.duration)
+        );
+      }
+      existing.audio.playbackRate = playbackSpeedRef.current;
+      existing.audio
+        .play()
+        .then(() => {
+          setActiveAudio((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  playing: true,
+                  loading: false,
+                  paraIdx: startParaIdx,
+                  error: null,
+                }
+              : null
+          );
+        })
+        .catch(() => {
+          setActiveAudio((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  playing: false,
+                  loading: false,
+                  error: "آڈیو چلانے میں مسئلہ ہوا، دوبارہ کوشش کریں۔",
+                }
+              : null
+          );
+        });
+      return;
+    }
 
-    const nextToken = playbackRef.current.token + 1;
+    stopNahjAudio();
+    const token = playbackRef.current.token + 1;
+    const immediateSrc = getImmediateAudioSrc(url);
+    const audio = new Audio(immediateSrc);
+    audio.preload = "auto";
+    audio.playbackRate = playbackSpeedRef.current;
+
     playbackRef.current = {
-      token: nextToken,
-      audio: null,
-      chunks,
-      tl,
-      chunkIdx: startChunkIdx,
+      token,
+      audio,
+      timeline,
       key,
       track,
-      usingSpeech: false,
+      url,
     };
 
-    playChunkAt(startChunkIdx, nextToken);
+    let pendingSeekRatio: number | null = seekRatio > 0 ? seekRatio : null;
+
+    setActiveAudio({
+      key,
+      track,
+      playing: false,
+      loading: true,
+      currentTime: 0,
+      duration: 0,
+      paraIdx: startParaIdx,
+      error: null,
+    });
+
+    const applyPendingSeek = () => {
+      if (
+        pendingSeekRatio !== null &&
+        Number.isFinite(audio.duration) &&
+        audio.duration > 0
+      ) {
+        audio.currentTime = Math.min(
+          audio.duration - 0.1,
+          Math.max(0, pendingSeekRatio * audio.duration)
+        );
+        pendingSeekRatio = null;
+      }
+    };
+
+    audio.onloadedmetadata = () => {
+      if (playbackRef.current.token !== token) return;
+      if (Number.isFinite(audio.duration) && audio.duration > 0) {
+        applyPendingSeek();
+        setActiveAudio((prev) =>
+          prev && prev.key === key && prev.track === track
+            ? { ...prev, duration: audio.duration }
+            : prev
+        );
+      }
+    };
+
+    audio.oncanplay = () => {
+      if (playbackRef.current.token !== token) return;
+      applyPendingSeek();
+      setActiveAudio((prev) =>
+        prev && prev.key === key && prev.track === track
+          ? { ...prev, loading: false }
+          : prev
+      );
+    };
+
+    audio.onplaying = () => {
+      if (playbackRef.current.token !== token) return;
+      applyPendingSeek();
+      setActiveAudio((prev) =>
+        prev && prev.key === key && prev.track === track
+          ? {
+              ...prev,
+              playing: true,
+              loading: false,
+              duration: Number.isFinite(audio.duration) ? audio.duration : prev.duration,
+              error: null,
+            }
+          : prev
+      );
+      if (navigator.onLine) {
+        warmAudioCache(url);
+      }
+    };
+
+    audio.ontimeupdate = () => {
+      if (playbackRef.current.token !== token) return;
+      const dur = Number.isFinite(audio.duration) ? audio.duration : 0;
+      let matchedPara = startParaIdx;
+      if (dur > 0 && timeline.length > 0) {
+        const leadIn = Math.min(4.5, dur * 0.045);
+        const effElapsed = Math.max(0, audio.currentTime - leadIn);
+        const effDur = Math.max(1, dur - leadIn);
+        const ratio = Math.min(0.9999, Math.pow(effElapsed / effDur, 1.06));
+        const match =
+          timeline.find((s) => ratio >= s.start && ratio < s.end) ??
+          timeline[timeline.length - 1];
+        if (match) matchedPara = match.paraIdx;
+      }
+      setActiveAudio((prev) =>
+        prev && prev.key === key && prev.track === track
+          ? {
+              ...prev,
+              currentTime: audio.currentTime,
+              duration: dur || prev.duration,
+              paraIdx: matchedPara,
+            }
+          : prev
+      );
+    };
+
+    audio.onended = () => {
+      if (playbackRef.current.token !== token) return;
+      stopNahjAudio();
+    };
+
+    audio.onerror = () => {
+      if (playbackRef.current.token !== token) return;
+      setActiveAudio((prev) =>
+        prev && prev.key === key && prev.track === track
+          ? {
+              ...prev,
+              playing: false,
+              loading: false,
+              error: navigator.onLine
+                ? "آڈیو لوڈ نہیں ہو سکا، دوبارہ کوشش کریں۔"
+                : "یہ آڈیو آف لائن دستیاب نہیں ہے۔",
+            }
+          : prev
+      );
+    };
+
+    audio
+      .play()
+      .then(() => {
+        if (playbackRef.current.token !== token) return;
+        applyPendingSeek();
+        setActiveAudio((prev) =>
+          prev && prev.key === key && prev.track === track
+            ? { ...prev, playing: true, loading: false, error: null }
+            : prev
+        );
+      })
+      .catch(() => {
+        if (playbackRef.current.token !== token) return;
+        setActiveAudio((prev) =>
+          prev && prev.key === key && prev.track === track
+            ? {
+                ...prev,
+                playing: false,
+                loading: false,
+                error: "آڈیو شروع کرنے کے لیے دوبارہ ▶ دبائیں۔",
+              }
+            : prev
+        );
+      });
   }
 
   function handleToggleTrack(item: NahjEntry, track: AudioTrack) {
+    const hasMp3 = Boolean(getTrackUrl(item, track));
+    const hasText = Boolean(
+      (track === "ar" ? item.textAr : item.textUr).trim()
+    );
+    if (!hasMp3 && !hasText) return;
+
     const key = `${category}-${item.number}`;
     const state = playbackRef.current;
 
-    if (activeAudio && activeAudio.key === key && activeAudio.track === track) {
+    if (!hasMp3) {
+      if (activeAudio && activeAudio.key === key && activeAudio.track === track) {
+        if (activeAudio.playing) {
+          const resumePara = activeAudio.paraIdx;
+          stopNahjAudio();
+          setActiveAudio({
+            key,
+            track,
+            playing: false,
+            loading: false,
+            currentTime: 0,
+            duration: 0,
+            paraIdx: resumePara,
+            error: null,
+          });
+        } else {
+          startMaleAiNahj(item, track, activeAudio.paraIdx);
+        }
+        return;
+      }
+      startMaleAiNahj(item, track, 0);
+      return;
+    }
+
+    if (activeAudio && activeAudio.key === key && activeAudio.track === track && state.audio) {
       if (activeAudio.playing) {
-        if (state.audio) {
-          state.audio.pause();
-        }
-        if (state.usingSpeech) {
-          state.token += 1;
-          stopSpeech();
-        }
+        state.audio.pause();
         setActiveAudio({ ...activeAudio, playing: false });
       } else {
-        if (state.audio && !state.usingSpeech) {
-          state.audio.playbackRate = playbackSpeedRef.current;
-          state.audio
-            .play()
-            .then(() => {
-              setActiveAudio({ ...activeAudio, playing: true });
-            })
-            .catch(() => {
-              const nextToken = state.token + 1;
-              state.token = nextToken;
-              playChunkAt(state.chunkIdx, nextToken);
-            });
-        } else {
-          const nextToken = state.token + 1;
-          state.token = nextToken;
-          playChunkAt(state.chunkIdx, nextToken);
-        }
+        state.audio.playbackRate = playbackSpeedRef.current;
+        state.audio
+          .play()
+          .then(() => {
+            setActiveAudio({ ...activeAudio, playing: true, loading: false, error: null });
+          })
+          .catch(() => {
+            startTrackAt(item, track, 0);
+          });
       }
       return;
     }
@@ -405,17 +595,20 @@ export function NahjPage() {
   }
 
   function renderCardAudioBar(item: NahjEntry) {
+    const hasArText = Boolean(item.textAr.trim());
+    const hasUrText = Boolean(item.textUr.trim());
+    const hasArMp3 = Boolean(item.audioAr);
+    const hasUrMp3 = Boolean(item.audioUr);
+    if (!hasArText && !hasUrText && !hasArMp3 && !hasUrMp3) return null;
+
     const key = `${category}-${item.number}`;
     const isThisItem = activeAudio?.key === key;
     const isArActive = isThisItem && activeAudio?.track === "ar";
-    const isTransActive = isThisItem && activeAudio?.track === "trans";
+    const isUrActive = isThisItem && activeAudio?.track === "ur";
     const isArPlaying = isArActive && Boolean(activeAudio?.playing);
-    const isTransPlaying = isTransActive && Boolean(activeAudio?.playing);
-    const transLabel =
-      lang === "en" && item.textEn ? "English MP3" : "اردو ترجمہ آڈیو";
-    const hasTrans = Boolean(
-      (lang === "en" && item.textEn) || item.textUr || item.textEn
-    );
+    const isUrPlaying = isUrActive && Boolean(activeAudio?.playing);
+    const isArLoading = isArActive && Boolean(activeAudio?.loading);
+    const isUrLoading = isUrActive && Boolean(activeAudio?.loading);
 
     return (
       <div
@@ -423,7 +616,7 @@ export function NahjPage() {
         onClick={(e) => e.stopPropagation()}
         onKeyDown={(e) => e.stopPropagation()}
       >
-        {item.textAr && (
+        {(hasArMp3 || hasArText) && (
           <button
             type="button"
             className={`hikam-audio-btn${isArActive ? " active" : ""}`}
@@ -431,22 +624,24 @@ export function NahjPage() {
               e.stopPropagation();
               handleToggleTrack(item, "ar");
             }}
-            aria-label={`Play Arabic MP3 for ${currentTab.labelEn} ${item.number}`}
+            aria-label={`Play Arabic audio for ${currentTab.labelEn} ${item.number}`}
           >
-            {isArPlaying ? "⏸" : "▶"} عربی آڈیو
+            {isArLoading ? "⏳" : isArPlaying ? "⏸" : "▶"}{" "}
+            {hasArMp3 ? "عربی آڈیو" : "عربی (مردانہ AI)"}
           </button>
         )}
-        {hasTrans && (
+        {(hasUrMp3 || hasUrText) && (
           <button
             type="button"
-            className={`hikam-audio-btn${isTransActive ? " active" : ""}`}
+            className={`hikam-audio-btn${isUrActive ? " active" : ""}`}
             onClick={(e) => {
               e.stopPropagation();
-              handleToggleTrack(item, "trans");
+              handleToggleTrack(item, "ur");
             }}
-            aria-label={`Play translation MP3 for ${currentTab.labelEn} ${item.number}`}
+            aria-label={`Play Urdu audio for ${currentTab.labelEn} ${item.number}`}
           >
-            {isTransPlaying ? "⏸" : "▶"} {transLabel}
+            {isUrLoading ? "⏳" : isUrPlaying ? "⏸" : "▶"}{" "}
+            {hasUrMp3 ? "اردو ترجمہ آڈیو" : "اردو ترجمہ (مردانہ AI)"}
           </button>
         )}
         <button
@@ -464,7 +659,15 @@ export function NahjPage() {
         {isThisItem && activeAudio && (
           <>
             <span className="nahj-audio-progress">
-              {activeAudio.chunkIdx + 1}/{activeAudio.totalChunks}
+              {activeAudio.error
+                ? activeAudio.error
+                : activeAudio.loading
+                ? "لوڈ ہو رہا ہے…"
+                : activeAudio.duration > 0
+                ? `${formatAudioTime(activeAudio.currentTime)} / ${formatAudioTime(activeAudio.duration)}`
+                : playbackRef.current.url === "ai-male"
+                ? `پیرا ${activeAudio.paraIdx + 1}`
+                : formatAudioTime(activeAudio.currentTime)}
             </span>
             <button
               type="button"
@@ -485,16 +688,27 @@ export function NahjPage() {
   }
 
   function renderReaderSectionPlayer(item: NahjEntry, track: AudioTrack) {
+    const url = getTrackUrl(item, track);
+    const hasText = Boolean(
+      (track === "ar" ? item.textAr : item.textUr).trim()
+    );
+    if (!url && !hasText) return null;
+
     const key = `${category}-${item.number}`;
     const isActive =
       activeAudio?.key === key && activeAudio.track === track;
     const isPlaying = isActive && Boolean(activeAudio?.playing);
+    const isLoading = isActive && Boolean(activeAudio?.loading);
+    const reciter = track === "ar" ? item.reciterAr : item.reciterUr;
+    const sourceBadge = url
+      ? reciter
+        ? ` · ${reciter}`
+        : ""
+      : " · مردانہ AI آواز";
     const label =
       track === "ar"
-        ? "عربی آڈیو (MP3)"
-        : lang === "en" && item.textEn
-        ? "Listen English (MP3)"
-        : "اردو ترجمہ سنیں (MP3)";
+        ? `عربی آڈیو${sourceBadge}`
+        : `اردو ترجمہ آڈیو${sourceBadge}`;
 
     return (
       <div className="nahj-section-audio-row" dir="rtl">
@@ -503,7 +717,7 @@ export function NahjPage() {
           className={`hikam-audio-btn${isActive ? " active" : ""}`}
           onClick={() => handleToggleTrack(item, track)}
         >
-          {isPlaying ? "⏸ روکیں" : `▶ ${label}`}
+          {isLoading ? "⏳ لوڈ ہو رہا ہے…" : isPlaying ? "⏸ روکیں" : `▶ ${label}`}
         </button>
         <button
           type="button"
@@ -516,7 +730,13 @@ export function NahjPage() {
         {isActive && activeAudio && (
           <>
             <span className="nahj-audio-progress">
-              حصہ {activeAudio.chunkIdx + 1} / {activeAudio.totalChunks}
+              {activeAudio.error
+                ? activeAudio.error
+                : activeAudio.duration > 0
+                ? `${formatAudioTime(activeAudio.currentTime)} / ${formatAudioTime(activeAudio.duration)}`
+                : playbackRef.current.url === "ai-male"
+                ? `پیرا ${activeAudio.paraIdx + 1}`
+                : "تیار ہو رہا ہے…"}
             </span>
             <button
               type="button"
@@ -560,10 +780,10 @@ export function NahjPage() {
     activeAudio.track === "ar"
       ? activeAudio.paraIdx
       : -1;
-  const activeTransPara =
+  const activeUrPara =
     selectedItem &&
     activeAudio?.key === selectedKey &&
-    activeAudio.track === "trans"
+    activeAudio.track === "ur"
       ? activeAudio.paraIdx
       : -1;
 
@@ -614,22 +834,66 @@ export function NahjPage() {
 
           {selectedItem ? (
             <section className="glass-panel nahj-reader-panel">
-              <div className="nahj-reader-top">
-                <button
-                  type="button"
-                  className="surah-nav-btn"
-                  onClick={() => {
-                    setSelectedItem(null);
-                    requestAnimationFrame(() =>
-                      window.scrollTo(0, listScrollRef.current)
-                    );
-                  }}
-                >
-                  ← Back to {currentTab.labelEn}
-                </button>
-                <span className="setting-value-badge">
-                  #{selectedItem.number}
-                </span>
+              {(() => {
+                const curIdx = activeItems.findIndex(
+                  (x) => x.number === selectedItem.number
+                );
+                const prevEntry = curIdx > 0 ? activeItems[curIdx - 1] : null;
+                const nextEntry =
+                  curIdx >= 0 && curIdx < activeItems.length - 1
+                    ? activeItems[curIdx + 1]
+                    : null;
+                return (
+                  <div className="nahj-reader-top">
+                    <button
+                      type="button"
+                      className="surah-nav-btn"
+                      onClick={() => {
+                        setSelectedItem(null);
+                        requestAnimationFrame(() =>
+                          window.scrollTo(0, listScrollRef.current)
+                        );
+                      }}
+                    >
+                      ← Back to {currentTab.labelEn}
+                    </button>
+                    <div className="nahj-section-audio-row">
+                      {prevEntry && (
+                        <button
+                          type="button"
+                          className="surah-nav-btn"
+                          onClick={() => {
+                            stopNahjAudio();
+                            setSelectedItem(prevEntry);
+                            window.scrollTo(0, 0);
+                          }}
+                        >
+                          ‹ پچھلا (#{prevEntry.number})
+                        </button>
+                      )}
+                      <span className="setting-value-badge">
+                        #{selectedItem.number}
+                      </span>
+                      {nextEntry && (
+                        <button
+                          type="button"
+                          className="surah-nav-btn"
+                          onClick={() => {
+                            stopNahjAudio();
+                            setSelectedItem(nextEntry);
+                            window.scrollTo(0, 0);
+                          }}
+                        >
+                          اگلا (#{nextEntry.number}) ›
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })()}
+
+              <div className="nahj-explain-bar" dir="rtl">
+                نہج البلاغہ ({currentTab.labelUr} #{selectedItem.number}) — مکمل عربی متن مع مستند اردو ترجمہ و شرح (مفتی جعفر حسینؒ)
               </div>
 
               {selectedItem.titleAr && (
@@ -641,11 +905,11 @@ export function NahjPage() {
                 <p className="masail-chapter-sub">{selectedItem.titleEn}</p>
               )}
 
-              {selectedItem.textAr && renderReaderSectionPlayer(selectedItem, "ar")}
+              {renderReaderSectionPlayer(selectedItem, "ar")}
 
-              {lang === "none" && selectedItem.textUr && (
+              {lang === "none" && (
                 <div className="nahj-only-trans-audio">
-                  {renderReaderSectionPlayer(selectedItem, "trans")}
+                  {renderReaderSectionPlayer(selectedItem, "ur")}
                 </div>
               )}
 
@@ -656,6 +920,9 @@ export function NahjPage() {
                   .map((para, idx) => (
                     <p
                       key={idx}
+                      ref={(el) => {
+                        arParaRefs.current[idx] = el;
+                      }}
                       className={`nahj-reader-para clickable-para${
                         activeArPara === idx ? " active" : ""
                       }`}
@@ -671,7 +938,7 @@ export function NahjPage() {
                 <div className="nahj-translation-box rtl" dir="rtl" lang="ur">
                   <div className="nahj-trans-header-row">
                     <div className="nahj-translation-label">اردو ترجمہ</div>
-                    {renderReaderSectionPlayer(selectedItem, "trans")}
+                    {renderReaderSectionPlayer(selectedItem, "ur")}
                   </div>
                   {selectedItem.textUr
                     .split(/\n+/)
@@ -679,10 +946,13 @@ export function NahjPage() {
                     .map((para, idx) => (
                       <p
                         key={idx}
+                        ref={(el) => {
+                          transParaRefs.current[idx] = el;
+                        }}
                         className={`verse-translation rtl clickable-para${
-                          activeTransPara === idx ? " active" : ""
+                          activeUrPara === idx ? " active" : ""
                         }`}
-                        onClick={() => startTrackAt(selectedItem, "trans", idx)}
+                        onClick={() => startTrackAt(selectedItem, "ur", idx)}
                         title="اس پیراگراف سے اردو ترجمہ آڈیو سننے کے لیے کلک کریں"
                       >
                         {para}
@@ -695,20 +965,13 @@ export function NahjPage() {
                 <div className="nahj-translation-box" lang="en">
                   <div className="nahj-trans-header-row">
                     <div className="nahj-translation-label">English Translation</div>
-                    {renderReaderSectionPlayer(selectedItem, "trans")}
+                    {renderReaderSectionPlayer(selectedItem, "ur")}
                   </div>
                   {selectedItem.textEn
                     .split(/\n+/)
                     .filter(Boolean)
                     .map((para, idx) => (
-                      <p
-                        key={idx}
-                        className={`verse-translation clickable-para${
-                          activeTransPara === idx ? " active" : ""
-                        }`}
-                        onClick={() => startTrackAt(selectedItem, "trans", idx)}
-                        title="Click to play English audio from this paragraph"
-                      >
+                      <p key={idx} className="verse-translation">
                         {para}
                       </p>
                     ))}
@@ -756,16 +1019,16 @@ export function NahjPage() {
                 <div className="nahj-list">
                   {filteredItems.map((item) => {
                     const arPreview =
-                      item.textAr.length > 150
-                        ? `${item.textAr.slice(0, 150)}…`
+                      item.textAr.length > 300
+                        ? `${item.textAr.slice(0, 300)}…`
                         : item.textAr;
                     const urPreview =
-                      item.textUr.length > 150
-                        ? `${item.textUr.slice(0, 150)}…`
+                      item.textUr.length > 300
+                        ? `${item.textUr.slice(0, 300)}…`
                         : item.textUr;
                     const enPreview =
-                      item.textEn.length > 150
-                        ? `${item.textEn.slice(0, 150)}…`
+                      item.textEn.length > 300
+                        ? `${item.textEn.slice(0, 300)}…`
                         : item.textEn;
 
                     const openItem = () => {

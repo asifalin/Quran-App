@@ -1,0 +1,94 @@
+[
+  {
+    "id": "E14",
+    "title": "Hadith al-Kisa",
+    "urduTitle": "حدیثِ کساء",
+    "arabic": "حديث الكساء",
+    "subtitle": "Narration of the Cloak — Ahlulbayt (a.s.)"
+  },
+  {
+    "id": "E18",
+    "title": "Dua Ahad",
+    "urduTitle": "دعائے عہد",
+    "arabic": "دعاء العهد",
+    "subtitle": "Covenant with Imam al-Mahdi (a.t.f.s.) after Fajr"
+  },
+  {
+    "id": "E19",
+    "title": "Dua Faraj (Allahumma Kun)",
+    "urduTitle": "دعائے فرج (اللهم کن لولیک)",
+    "arabic": "دعاء الفرج",
+    "subtitle": "Daily prayer for safety & reappearance of Imam al-Mahdi (a.t.f.s.)"
+  },
+  {
+    "id": "E35",
+    "title": "Dua Sabah",
+    "urduTitle": "دعائے صباح (امیرالمؤمنینؑ)",
+    "arabic": "دعاء الصباح",
+    "subtitle": "Morning supplication of Imam Ali (a.s.)"
+  },
+  {
+    "id": "E10",
+    "title": "Dua Asharat",
+    "urduTitle": "دعائے عشرات (صبح و شام)",
+    "arabic": "دعاء العشرات",
+    "subtitle": "Recommended morning & evening supplication"
+  },
+  {
+    "id": "E9",
+    "title": "Dua Amaan",
+    "urduTitle": "دعائے امان (حفاظت کی دعا)",
+    "arabic": "دعاء الأمان",
+    "subtitle": "Supplication of Imam Sajjad (a.s.) for safety & peace"
+  },
+  {
+    "id": "E11",
+    "title": "Dua Yastasheer",
+    "urduTitle": "دعائے یستشیر",
+    "arabic": "دعاء يستشير",
+    "subtitle": "Great supplication taught by the Holy Prophet (s.a.w.a.)"
+  },
+  {
+    "id": "E33",
+    "title": "Dua Noor",
+    "urduTitle": "دعائے نور (حضرت فاطمہ زہراؑ)",
+    "arabic": "دعاء النور",
+    "subtitle": "Supplication of Light narrated from Lady Fatimah (s.a.)"
+  },
+  {
+    "id": "E31",
+    "title": "Dua Kumayl",
+    "urduTitle": "دعائے کمیل (شبِ جمعہ)",
+    "arabic": "دعاء كميل",
+    "subtitle": "Thursday night supplication taught by Imam Ali (a.s.)"
+  },
+  {
+    "id": "E24",
+    "title": "Dua Tawassul",
+    "urduTitle": "دعائے توسل (چودہ معصومینؑ کا وسیلہ)",
+    "arabic": "دعاء التوسل",
+    "subtitle": "Tuesday night / daily intercession through 14 Masumeen (a.s.)"
+  },
+  {
+    "id": "E34",
+    "title": "Dua Nudba",
+    "urduTitle": "دعائے ندبہ (جمعہ کی صبح)",
+    "arabic": "دعاء الندبة",
+    "subtitle": "Friday morning supplication of longing for Imam al-Mahdi (a.t.f.s.)"
+  },
+  {
+    "id": "E26",
+    "title": "Dua Simat",
+    "urduTitle": "دعائے سمات (عصرِ جمعہ)",
+    "arabic": "دعاء السمات",
+    "subtitle": "Final hours of Friday supplication containing Ism-e-Azam"
+  },
+  {
+    "id": "BOOK_AHADITH",
+    "title": "Usul al-Kafi, Tuhaf al-Uqul & Selected Ahadith",
+    "urduTitle": "کتبِ احادیث: اصولِ کافی، تحف العقول و منتخب احادیث",
+    "arabic": "أصول الكافي وتحف العقول",
+    "subtitle": "Daily reading from authentic Hadith books in Arabic, Urdu & English",
+    "to": "/books?book=ahadith"
+  }
+]

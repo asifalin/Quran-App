@@ -72,7 +72,7 @@ button:disabled {
   min-height: 100vh;
   width: 100%;
   background-color: #08143a;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 .home-bg-image {
@@ -365,7 +365,7 @@ button:disabled {
   min-height: 100vh;
   width: 100%;
   background-color: #08143a;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 .reader-bg-image {
@@ -680,8 +680,9 @@ button:disabled {
 }
 
 .mushaf-ayah-inline.active {
-  background-color: rgba(10, 61, 190, 0.45);
-  box-shadow: 0 0 0 2px rgba(147, 197, 253, 0.4);
+  background-color: rgba(10, 61, 190, 0.62);
+  color: #fde68a;
+  box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.55);
 }
 
 .mushaf-ayah-text {
@@ -2063,13 +2064,17 @@ button:disabled {
 
 /* Compact Arrow Audio Bar */
 .audio-bar-compact {
+  position: sticky;
+  top: 10px;
+  z-index: 30;
   margin: 10px auto 14px;
   padding: 8px 14px;
   border-radius: 20px;
-  background-color: rgba(255, 255, 255, 0.09);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  background-color: rgba(10, 24, 68, 0.86);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(147, 197, 253, 0.24);
+  box-shadow: 0 8px 24px rgba(4, 10, 32, 0.42);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2222,8 +2227,9 @@ button:disabled {
 }
 
 .mushaf-trans-inline.active {
-  background-color: rgba(10, 61, 190, 0.45);
-  color: #ffffff;
+  background-color: rgba(10, 61, 190, 0.58);
+  color: #fde68a;
+  box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.45);
 }
 
 .mushaf-trans-num {
@@ -2467,4 +2473,132 @@ button:disabled {
 .clickable-para.active {
   background-color: rgba(10, 61, 190, 0.42);
 }
+
+/* Unified Quran Panel (joined Arabic + per-ayah Urdu/English translation directly underneath) */
+.quran-unified-panel {
+  width: 100%;
+  margin-top: 10px;
+  border-radius: 22px;
+  background-color: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+}
+
+.verse-card.unified-row {
+  margin: 0;
+  border: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 0;
+  background: transparent;
+  padding: 14px 16px;
+  box-shadow: none;
+}
+
+.verse-card.unified-row:last-child {
+  border-bottom: none;
+}
+
+.verse-card.unified-row.active {
+  background-color: rgba(10, 61, 190, 0.28);
+}
+
+.verse-arabic-row.unified-arabic-row {
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.verse-arabic-row.unified-arabic-row .verse-arabic-text {
+  text-align: center;
+}
+
+.verse-translation.unified-trans {
+  text-align: center !important;
+  margin-top: 6px;
+}
+
+/* Full Explanation Banners & Cards (Books, Nahj, Tauzih ul Masail) */
+.book-explain-banner {
+  width: 100%;
+  margin-bottom: 14px;
+  padding: 12px 16px;
+  border-radius: 18px;
+  background-color: rgba(251, 191, 36, 0.14);
+  border: 1px solid rgba(251, 191, 36, 0.36);
+  color: #fde68a;
+  font-family: var(--font-urdu);
+  font-size: 15px;
+  line-height: 28px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.nahj-explain-bar {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background-color: rgba(251, 191, 36, 0.12);
+  border: 1px solid rgba(251, 191, 36, 0.3);
+  color: #fde68a;
+  font-family: var(--font-urdu);
+  font-size: 14px;
+  line-height: 26px;
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.masail-overview-box {
+  width: 100%;
+  margin: 10px 0 14px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background-color: rgba(251, 191, 36, 0.14);
+  border: 1px solid rgba(251, 191, 36, 0.36);
+  color: #fde68a;
+  font-family: var(--font-urdu);
+  font-size: 15.5px;
+  line-height: 30px;
+  text-align: right;
+}
+
+.masail-ruling-card {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background-color: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  margin-bottom: 10px;
+}
+
+.masail-ruling-card.question {
+  background-color: rgba(10, 61, 190, 0.24);
+  border-color: rgba(147, 197, 253, 0.32);
+}
+
+.masail-ruling-card.answer {
+  background-color: rgba(16, 185, 129, 0.14);
+  border-color: rgba(110, 231, 183, 0.28);
+}
+
+.masail-ruling-card.masala {
+  background-color: rgba(255, 255, 255, 0.08);
+  border-color: rgba(251, 191, 36, 0.24);
+}
+
+.masail-chapter-nav {
+  width: 100%;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
 

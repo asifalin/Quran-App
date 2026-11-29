@@ -18,6 +18,16 @@ function rememberAudioBlobUrl(url: string, blobUrl: string) {
   memoryAudioBlobMap.set(url, blobUrl);
 }
 
+function shouldUseAudioProxy(url: string): boolean {
+  return (
+    url.includes("r2.dev") ||
+    url.includes("duas.org") ||
+    url.includes("shiavoice.com") ||
+    url.includes("rafed.net") ||
+    url.includes("nahjalbalagha.org")
+  );
+}
+
 /**
  * Synchronous, zero-latency audio source resolver for click handlers.
  * Calling new Audio(getImmediateAudioSrc(url)).play() synchronously preserves
@@ -41,7 +51,7 @@ export function getImmediateAudioSrc(url: string): string {
       .catch(() => {});
   }
 
-  const needsProxy = url.includes("r2.dev") || url.includes("duas.org");
+  const needsProxy = shouldUseAudioProxy(url);
   if (needsProxy) {
     return `/api/audio-proxy?url=${encodeURIComponent(url)}`;
   }
@@ -49,7 +59,7 @@ export function getImmediateAudioSrc(url: string): string {
 }
 
 async function fetchPlayableAudioResponse(url: string): Promise<Response | null> {
-  const needsProxy = url.includes("r2.dev") || url.includes("duas.org");
+  const needsProxy = shouldUseAudioProxy(url);
 
   if (!needsProxy && url.includes("verses.quran.com")) {
     try {
@@ -154,7 +164,7 @@ export async function getFastAudioSource(
     return { src: cachedUrl, revoke: false, fromCache: true };
   }
 
-  const needsProxy = url.includes("r2.dev") || url.includes("duas.org");
+  const needsProxy = shouldUseAudioProxy(url);
   if (warmInBackground && !needsProxy && navigator.onLine) {
     warmAudioCache(url);
   }
@@ -268,7 +278,16 @@ export async function prefetchAllOfflineTextData(
     "/data/nahj/hikam.json",
     "/data/masail/khamenei.json",
     "/data/masail/sistani.json",
+    "/data/sections/taqibaat.json",
+    "/data/sections/amaal.json",
+    "/data/sections/months.json",
+    "/data/sections/namaz.json",
+    "/data/books/monthly-amaal.json",
+    "/data/books/baqiyat-explain.json",
     "/data/books/tehzeeb.json",
+    "/data/books/gunahan-e-kabira.json",
+    "/data/books/14-sitare.json",
+    "/data/books/250-sala-insan.json",
     "/data/books/risalat-al-huquq.json",
     "/data/books/ahadith.json",
     ...Array.from({ length: 114 }, (_, i) => `/data/surahs/${i + 1}.json`),

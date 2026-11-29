@@ -10,7 +10,7 @@ import {
   warmAudioCache,
 } from "@/utils/offlineCache";
 import { useSmartBack } from "@/utils/scrollRestore";
-import { speakSegmentText, stopSpeech } from "@/utils/speechPlayer";
+import { playMaleTtsText, stopMaleTtsSpeech } from "@/utils/maleTtsPlayer";
 
 const surahMemoryCache = new Map<number, SurahData>();
 
@@ -94,7 +94,7 @@ export function ReaderPage() {
   const [translation, setTranslation] = useState<"none" | "en" | "ur">(
     settings.defaultTranslation
   );
-  const [verseByVerse, setVerseByVerse] = useState(false);
+  const [verseByVerse, setVerseByVerse] = useState(true);
 
   const [autoPlayNextSurah, setAutoPlayNextSurah] = useState<boolean>(true);
   const [readTranslation, setReadTranslation] = useState<boolean>(true);
@@ -103,6 +103,7 @@ export function ReaderPage() {
   const [isAudioLoading, setIsAudioLoading] = useState(false);
   const [audioError, setAudioError] = useState<string | null>(null);
   const [activeTrackIndex, setActiveTrackIndex] = useState<number | null>(null);
+  const [activePhase, setActivePhase] = useState<"ar" | "trans">("ar");
   const [audioExpanded, setAudioExpanded] = useState(false);
 
   const [cachedAudioCount, setCachedAudioCount] = useState(0);
@@ -116,6 +117,7 @@ export function ReaderPage() {
   const playTokenRef = useRef(0);
 
   const ayahRefs = useRef<Record<number, HTMLElement | null>>({});
+  const transRefs = useRef<Record<number, HTMLElement | null>>({});
   const autoPlayNextRef = useRef(autoPlayNextSurah);
   autoPlayNextRef.current = autoPlayNextSurah;
   const speedRef = useRef(playbackSpeed);
@@ -135,7 +137,7 @@ export function ReaderPage() {
 
   function stopAudio(preservePosition = false) {
     playTokenRef.current += 1;
-    stopSpeech();
+    stopMaleTtsSpeech();
     if (audioRef.current) {
       audioRef.current.pause();
       audioRef.current.onended = null;
@@ -147,6 +149,7 @@ export function ReaderPage() {
     }
     setIsPlaying(false);
     setIsAudioLoading(false);
+    setActivePhase("ar");
     if (!preservePosition) {
       setActiveTrackIndex(null);
     }
@@ -281,9 +284,9 @@ export function ReaderPage() {
 
   useEffect(() => {
     if (activeTrackIndex === null) return;
-    const el = ayahRefs.current[activeTrackIndex];
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "center" });
+    const targetEl = ayahRefs.current[activeTrackIndex];
+    if (targetEl) {
+      targetEl.scrollIntoView({ behavior: "smooth", block: "center" });
     }
   }, [activeTrackIndex]);
 
@@ -400,25 +403,9 @@ export function ReaderPage() {
         }
       };
 
-      audio.onended = async () => {
+      audio.onended = () => {
         if (audioRef.current !== audio || playTokenRef.current !== token) return;
-        const curTrans = translationRef.current;
-        const curAyah = surahRef.current?.ayahs[index];
-        if (readTranslationRef.current && curTrans !== "none" && curAyah) {
-          const transText =
-            curTrans === "en" ? curAyah.enTranslation : curAyah.urTranslation;
-          if (transText) {
-            await speakSegmentText(
-              transText,
-              curTrans,
-              speedRef.current,
-              () => playTokenRef.current !== token
-            );
-          }
-        }
-        if (playTokenRef.current === token) {
-          playTrackAt(index + 1, urls, false);
-        }
+        playTrackAt(index + 1, urls, false);
       };
 
       audio.onerror = () => {
@@ -712,26 +699,15 @@ export function ReaderPage() {
                           Next Surah: {autoPlayNextSurah ? "Auto" : "Off"}
                         </button>
                         {translation !== "none" && (
-                          <>
-                            <button
-                              type="button"
-                              className={`surah-nav-btn${
-                                readTranslation ? " active-pill" : ""
-                              }`}
-                              onClick={() => setReadTranslation((v) => !v)}
-                            >
-                              Read Trans: {readTranslation ? "On" : "Off"}
-                            </button>
-                            <button
-                              type="button"
-                              className={`surah-nav-btn${
-                                verseByVerse ? " active-pill" : ""
-                              }`}
-                              onClick={() => setVerseByVerse((v) => !v)}
-                            >
-                              {verseByVerse ? "ملا کر پڑھیں" : "آیت بہ آیت"}
-                            </button>
-                          </>
+                          <button
+                            type="button"
+                            className={`surah-nav-btn${
+                              verseByVerse ? " active-pill" : ""
+                            }`}
+                            onClick={() => setVerseByVerse((v) => !v)}
+                          >
+                            {verseByVerse ? "ملا کر پڑھیں" : "آیت بہ آیت"}
+                          </button>
                         )}
                         <button
                           type="button"
@@ -974,108 +950,114 @@ export function ReaderPage() {
                         )}
                       </>
                     ) : (
-                      bodyAyahs.map((a, i) => {
-                        const idx = i + bodyOffset;
-                        const isActive = activeTrackIndex === idx;
-                        const favAyah = isAyahFavorite(id, a.number);
-                        const translationText =
-                          translation === "en"
-                            ? a.enTranslation
-                            : a.urTranslation;
-                        return (
-                          <article
-                            key={a.number}
-                            ref={(el) => {
-                              ayahRefs.current[idx] = el;
-                            }}
-                            className={`verse-card${isActive ? " active" : ""}`}
-                          >
-                            <div className="verse-arabic-row">
-                              <span
-                                className="verse-arabic-text clickable-arabic"
-                                dir="rtl"
-                                lang="ar"
-                                role="button"
-                                tabIndex={0}
-                                onClick={() => handleAyahAudioClick(idx)}
-                                onKeyDown={(e) => {
-                                  if (e.key === "Enter" || e.key === " ") {
-                                    e.preventDefault();
-                                    handleAyahAudioClick(idx);
-                                  }
-                                }}
-                                title={`Tap to ${
-                                  isActive && isPlaying ? "pause" : "play"
-                                } Ayah ${a.number}`}
-                              >
-                                {a.text}
-                              </span>
-                              <div className="verse-actions">
+                      <div className="quran-unified-panel">
+                        {bodyAyahs.map((a, i) => {
+                          const idx = i + bodyOffset;
+                          const isActive = activeTrackIndex === idx;
+                          const favAyah = isAyahFavorite(id, a.number);
+                          const translationText =
+                            translation === "en"
+                              ? a.enTranslation
+                              : a.urTranslation;
+                          return (
+                            <article
+                              key={a.number}
+                              ref={(el) => {
+                                ayahRefs.current[idx] = el;
+                              }}
+                              className={`verse-card unified-row${
+                                isActive ? " active" : ""
+                              }`}
+                            >
+                              <div className="verse-arabic-row unified-arabic-row">
                                 <span
-                                  className="verse-number-badge"
-                                  title={`Ayah ${a.number}`}
+                                  className="verse-arabic-text clickable-arabic"
+                                  dir="rtl"
+                                  lang="ar"
+                                  role="button"
+                                  tabIndex={0}
+                                  onClick={() => handleAyahAudioClick(idx)}
+                                  onKeyDown={(e) => {
+                                    if (e.key === "Enter" || e.key === " ") {
+                                      e.preventDefault();
+                                      handleAyahAudioClick(idx);
+                                    }
+                                  }}
+                                  title={`Tap to ${
+                                    isActive && isPlaying ? "pause" : "play"
+                                  } Ayah ${a.number}`}
                                 >
-                                  {a.number}
+                                  {a.text}
                                 </span>
-                                {a.audioUrl && (
+                                <div className="verse-actions">
+                                  <span
+                                    className="verse-number-badge"
+                                    title={`Ayah ${a.number}`}
+                                  >
+                                    {a.number}
+                                  </span>
+                                  {a.audioUrl && (
+                                    <button
+                                      type="button"
+                                      className={`verse-play-btn${
+                                        isActive && isPlaying ? " playing" : ""
+                                      }`}
+                                      onClick={() => handleAyahAudioClick(idx)}
+                                      aria-label={
+                                        isActive && isPlaying
+                                          ? `Pause Ayah ${a.number}`
+                                          : `Play Ayah ${a.number}`
+                                      }
+                                      title={
+                                        isActive && isPlaying
+                                          ? `Pause Ayah ${a.number}`
+                                          : `Play Ayah ${a.number}`
+                                      }
+                                    >
+                                      {isActive && isPlaying ? "⏸" : "▶"}
+                                    </button>
+                                  )}
                                   <button
                                     type="button"
-                                    className={`verse-play-btn${
-                                      isActive && isPlaying ? " playing" : ""
+                                    className={`verse-fav-btn${
+                                      favAyah ? " active" : ""
                                     }`}
-                                    onClick={() => handleAyahAudioClick(idx)}
+                                    onClick={() =>
+                                      toggleFavoriteAyah({
+                                        surahId: id,
+                                        surahName: surah.englishName,
+                                        ayahNumber: a.number,
+                                        text: a.text,
+                                      })
+                                    }
                                     aria-label={
-                                      isActive && isPlaying
-                                        ? `Pause Ayah ${a.number}`
-                                        : `Play Ayah ${a.number}`
+                                      favAyah
+                                        ? `Remove Ayah ${a.number} from Favorites`
+                                        : `Bookmark Ayah ${a.number}`
                                     }
                                     title={
-                                      isActive && isPlaying
-                                        ? `Pause Ayah ${a.number}`
-                                        : `Play Ayah ${a.number}`
+                                      favAyah ? "Remove bookmark" : "Bookmark Ayah"
                                     }
                                   >
-                                    {isActive && isPlaying ? "⏸" : "▶"}
+                                    {favAyah ? "♥" : "♡"}
                                   </button>
-                                )}
-                                <button
-                                  type="button"
-                                  className={`verse-fav-btn${
-                                    favAyah ? " active" : ""
-                                  }`}
-                                  onClick={() =>
-                                    toggleFavoriteAyah({
-                                      surahId: id,
-                                      surahName: surah.englishName,
-                                      ayahNumber: a.number,
-                                      text: a.text,
-                                    })
-                                  }
-                                  aria-label={
-                                    favAyah
-                                      ? `Remove Ayah ${a.number} from Favorites`
-                                      : `Bookmark Ayah ${a.number}`
-                                  }
-                                  title={
-                                    favAyah ? "Remove bookmark" : "Bookmark Ayah"
-                                  }
-                                >
-                                  {favAyah ? "♥" : "♡"}
-                                </button>
+                                </div>
                               </div>
-                            </div>
-                            {translationText ? (
-                              <p
-                                className={`verse-translation${
-                                  translation === "ur" ? " rtl" : ""
-                                }`}
-                              >
-                                {translationText}
-                              </p>
-                            ) : null}
-                          </article>
-                        );
-                      })
+                              {translationText ? (
+                                <p
+                                  className={`verse-translation unified-trans${
+                                    translation === "ur" ? " rtl" : ""
+                                  }`}
+                                  dir={translation === "ur" ? "rtl" : "ltr"}
+                                  lang={translation}
+                                >
+                                  {translationText}
+                                </p>
+                              ) : null}
+                            </article>
+                          );
+                        })}
+                      </div>
                     )}
                   </>
                 );

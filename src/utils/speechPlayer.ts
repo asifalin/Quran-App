@@ -15,10 +15,66 @@ export function stopSpeech(): void {
   }
 }
 
-function findBestVoice(langCode: "ar" | "en" | "ur"): SpeechSynthesisVoice | null {
-  if (!isSpeechSupported()) return null;
+const MALE_VOICE_KEYWORDS = [
+  "hamed",
+  "naayf",
+  "asad",
+  "salman",
+  "maged",
+  "tarik",
+  "majed",
+  "bassel",
+  "shakir",
+  "male",
+  "david",
+  "mark",
+  "daniel",
+  "guy",
+  "george",
+  "james",
+  "rishi",
+  "aaron",
+  "ravi",
+  "hemant",
+  "madhur",
+  "christopher",
+  "eric",
+  "andrew",
+];
+
+const FEMALE_VOICE_KEYWORDS = [
+  "zariyah",
+  "fatima",
+  "salma",
+  "laila",
+  "rana",
+  "uzma",
+  "gul",
+  "swara",
+  "kalpana",
+  "heera",
+  "zira",
+  "samantha",
+  "victoria",
+  "karen",
+  "jenny",
+  "aria",
+  "female",
+];
+
+function isMaleVoiceName(name: string): boolean {
+  const n = name.toLowerCase();
+  if (FEMALE_VOICE_KEYWORDS.some((kw) => n.includes(kw))) return false;
+  return MALE_VOICE_KEYWORDS.some((kw) => n.includes(kw));
+}
+
+function findBestVoice(langCode: "ar" | "en" | "ur"): {
+  voice: SpeechSynthesisVoice | null;
+  isMale: boolean;
+} {
+  if (!isSpeechSupported()) return { voice: null, isMale: false };
   const voices = window.speechSynthesis.getVoices();
-  if (voices.length === 0) return null;
+  if (voices.length === 0) return { voice: null, isMale: false };
 
   const lowerPrefixes =
     langCode === "ar"
@@ -28,10 +84,19 @@ function findBestVoice(langCode: "ar" | "en" | "ur"): SpeechSynthesisVoice | nul
       : ["en-us", "en-gb", "en"];
 
   for (const prefix of lowerPrefixes) {
-    const match = voices.find((v) => v.lang.toLowerCase().startsWith(prefix));
-    if (match) return match;
+    const langMatches = voices.filter((v) =>
+      v.lang.toLowerCase().startsWith(prefix)
+    );
+    if (langMatches.length === 0) continue;
+    const maleMatch = langMatches.find((v) => isMaleVoiceName(v.name));
+    if (maleMatch) return { voice: maleMatch, isMale: true };
   }
-  return null;
+
+  for (const prefix of lowerPrefixes) {
+    const match = voices.find((v) => v.lang.toLowerCase().startsWith(prefix));
+    if (match) return { voice: match, isMale: isMaleVoiceName(match.name) };
+  }
+  return { voice: null, isMale: false };
 }
 
 export function speakSegmentText(
@@ -67,10 +132,11 @@ export function speakSegmentText(
           langCode === "ar" ? "ar-SA" : langCode === "ur" ? "ur-PK" : "en-US";
         utterance.rate = Math.min(2, Math.max(0.6, rate));
 
-        const voice = findBestVoice(langCode);
+        const { voice, isMale } = findBestVoice(langCode);
         if (voice) {
           utterance.voice = voice;
         }
+        utterance.pitch = isMale ? 0.92 : 0.72;
 
         let settled = false;
         const estMs = Math.max(4000, (cleaned.length * 110) / utterance.rate);

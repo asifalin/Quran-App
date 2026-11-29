@@ -1,0 +1,408 @@
+[
+  {
+    "id": "D4",
+    "title": "Nafilah of Fajr - The Supererogatory Dawn Prayer",
+    "urduTitle": "نمازِ فجر کی نافلہ",
+    "arabic": "الصلاة المستحبة",
+    "subtitle": "Nafilah of Fajr - The Supererogatory Dawn Prayer"
+  },
+  {
+    "id": "D6",
+    "title": "Nafilah of Zuhr",
+    "urduTitle": "نمازِ ظہر کی نافلہ",
+    "arabic": "الصلاة المستحبة",
+    "subtitle": "Nafilah of Zuhr"
+  },
+  {
+    "id": "D8",
+    "title": "Nafilah of Asr",
+    "urduTitle": "نمازِ عصر کی نافلہ",
+    "arabic": "الصلاة المستحبة",
+    "subtitle": "Nafilah of Asr"
+  },
+  {
+    "id": "F2",
+    "title": "Namaz-e-Shab",
+    "urduTitle": "نمازِ شب (تہجد)",
+    "arabic": "الصلاة المستحبة",
+    "subtitle": "Namaz-e-Shab"
+  },
+  {
+    "id": "F3",
+    "title": "Namaz-e-Shab (Short)",
+    "urduTitle": "مختصر نمازِ شب",
+    "arabic": "الصلاة المستحبة",
+    "subtitle": "Namaz-e-Shab (Short)"
+  },
+  {
+    "id": "F4",
+    "title": "Namaz-e-Ayat",
+    "urduTitle": "نمازِ آیات",
+    "arabic": "الصلاة المستحبة",
+    "subtitle": "Namaz-e-Ayat"
+  },
+  {
+    "id": "F5",
+    "title": "Namaz-e-Ghufaila",
+    "urduTitle": "نمازِ غفیلہ",
+    "arabic": "الصلاة المستحبة",
+    "subtitle": "Namaz-e-Ghufaila"
+  },
+  {
+    "id": "F6",
+    "title": "Namaz-e-Kamila",
+    "urduTitle": "نمازِ کاملہ",
+    "arabic": "الصلاة المستحبة",
+    "subtitle": "Namaz-e-Kamila"
+  },
+  {
+    "id": "F7",
+    "title": "Namaz-e-Mayyat",
+    "urduTitle": "نمازِ میت",
+    "arabic": "الصلاة المستحبة",
+    "subtitle": "Namaz-e-Mayyat"
+  },
+  {
+    "id": "F8",
+    "title": "Namaz-e-Nawafil",
+    "urduTitle": "روزانہ کی نافلہ نمازیں",
+    "arabic": "الصلاة المستحبة",
+    "subtitle": "Namaz-e-Nawafil"
+  },
+  {
+    "id": "F9",
+    "title": "Namaz-e-Wahshat (Namaz for the Night of Burial)",
+    "urduTitle": "نمازِ وحشت (شبِ دفن)",
+    "arabic": "الصلاة المستحبة",
+    "subtitle": "Namaz-e-Wahshat (Namaz for the Night of Burial)"
+  },
+  {
+    "id": "F10",
+    "title": "Namaz-e-Maghfirat-e-Walidain (Forgiveness for Parents)",
+    "urduTitle": "نمازِ مغفرتِ والدین",
+    "arabic": "الصلاة المستحبة",
+    "subtitle": "Namaz-e-Maghfirat-e-Walidain (Forgiveness for Parents)"
+  },
+  {
+    "id": "F11",
+    "title": "Namaz of Jafar Tayyar",
+    "urduTitle": "نمازِ جعفر طیارؑ",
+    "arabic": "الصلاة المستحبة",
+    "subtitle": "Namaz of Jafar Tayyar"
+  },
+  {
+    "id": "F12",
+    "title": "Namaz-e-Hadiya for the Masumeen (a.s.)",
+    "urduTitle": "ہدیہ نماز برائے چودہ معصومینؑ",
+    "arabic": "الصلاة المستحبة",
+    "subtitle": "Namaz-e-Hadiya for the Masumeen (a.s.)"
+  },
+  {
+    "id": "F13",
+    "title": "Namaz of the Holy Prophet (s.a.w.a.)",
+    "urduTitle": "نمازِ حضرت محمد مصطفیٰﷺ",
+    "arabic": "الصلاة المستحبة",
+    "subtitle": "Namaz of the Holy Prophet (s.a.w.a.)"
+  },
+  {
+    "id": "F14",
+    "title": "Namaz of Lady Fatimah al-Zahra (s.a.)",
+    "urduTitle": "نمازِ حضرت فاطمہ زہراؑ",
+    "arabic": "الصلاة المستحبة",
+    "subtitle": "Namaz of Lady Fatimah al-Zahra (s.a.)"
+  },
+  {
+    "id": "F15",
+    "title": "Namaz of Imam Ali (a.s.)",
+    "urduTitle": "نمازِ امام علیؑ",
+    "arabic": "الصلاة المستحبة",
+    "subtitle": "Namaz of Imam Ali (a.s.)"
+  },
+  {
+    "id": "F16",
+    "title": "Namaz of Imam al-Hasan (a.s.)",
+    "urduTitle": "نمازِ امام حسن مجتبیٰؑ",
+    "arabic": "الصلاة المستحبة",
+    "subtitle": "Namaz of Imam al-Hasan (a.s.)"
+  },
+  {
+    "id": "F17",
+    "title": "Namaz of Imam al-Husayn (a.s.)",
+    "urduTitle": "نمازِ امام حسینؑ",
+    "arabic": "الصلاة المستحبة",
+    "subtitle": "Namaz of Imam al-Husayn (a.s.)"
+  },
+  {
+    "id": "F18",
+    "title": "Namaz of Imam Zayn al-Abidin (a.s.)",
+    "urduTitle": "نمازِ امام زین العابدینؑ",
+    "arabic": "الصلاة المستحبة",
+    "subtitle": "Namaz of Imam Zayn al-Abidin (a.s.)"
+  },
+  {
+    "id": "F19",
+    "title": "Namaz of Imam al-Baqir (a.s.)",
+    "urduTitle": "نمازِ امام محمد باقرؑ",
+    "arabic": "الصلاة المستحبة",
+    "subtitle": "Namaz of Imam al-Baqir (a.s.)"
+  },
+  {
+    "id": "F20",
+    "title": "Namaz of Imam al-Sadiq (a.s.)",
+    "urduTitle": "نمازِ امام جعفر صادقؑ",
+    "arabic": "الصلاة المستحبة",
+    "subtitle": "Namaz of Imam al-Sadiq (a.s.)"
+  },
+  {
+    "id": "F21",
+    "title": "Namaz of Imam al-Kazim (a.s.)",
+    "urduTitle": "نمازِ امام موسیٰ کاظمؑ",
+    "arabic": "الصلاة المستحبة",
+    "subtitle": "Namaz of Imam al-Kazim (a.s.)"
+  },
+  {
+    "id": "F22",
+    "title": "Namaz of Imam al-Reza (a.s.)",
+    "urduTitle": "نمازِ امام علی رضاؑ",
+    "arabic": "الصلاة المستحبة",
+    "subtitle": "Namaz of Imam al-Reza (a.s.)"
+  },
+  {
+    "id": "F23",
+    "title": "Namaz of Imam al-Jawad (a.s.)",
+    "urduTitle": "نمازِ امام محمد تقیؑ",
+    "arabic": "الصلاة المستحبة",
+    "subtitle": "Namaz of Imam al-Jawad (a.s.)"
+  },
+  {
+    "id": "F24",
+    "title": "Namaz of Imam al-Hadi (a.s.)",
+    "urduTitle": "نمازِ امام علی نقیؑ",
+    "arabic": "الصلاة المستحبة",
+    "subtitle": "Namaz of Imam al-Hadi (a.s.)"
+  },
+  {
+    "id": "F25",
+    "title": "Namaz of Imam al-Askari (a.s.)",
+    "urduTitle": "نمازِ امام حسن عسکریؑ",
+    "arabic": "الصلاة المستحبة",
+    "subtitle": "Namaz of Imam al-Askari (a.s.)"
+  },
+  {
+    "id": "F26",
+    "title": "Namaz of Imam al-Mahdi (a.t.f.s.)",
+    "urduTitle": "نمازِ امام مہدیؑ",
+    "arabic": "الصلاة المستحبة",
+    "subtitle": "Namaz of Imam al-Mahdi (a.t.f.s.)"
+  },
+  {
+    "id": "F34",
+    "title": "Namaz for Fulfillment of Needs (1)",
+    "urduTitle": "نمازِ قضائے حاجات (۱)",
+    "arabic": "الصلاة المستحبة",
+    "subtitle": "Namaz for Fulfillment of Needs (1)"
+  },
+  {
+    "id": "F35",
+    "title": "Namaz for Fulfillment of Needs (2)",
+    "urduTitle": "نمازِ قضائے حاجات (۲)",
+    "arabic": "الصلاة المستحبة",
+    "subtitle": "Namaz for Fulfillment of Needs (2)"
+  },
+  {
+    "id": "F36",
+    "title": "Namaz for Fulfillment of Needs (3)",
+    "urduTitle": "نمازِ قضائے حاجات (۳)",
+    "arabic": "الصلاة المستحبة",
+    "subtitle": "Namaz for Fulfillment of Needs (3)"
+  },
+  {
+    "id": "F37",
+    "title": "Namaz for Fulfillment of Needs (4)",
+    "urduTitle": "نمازِ قضائے حاجات (۴)",
+    "arabic": "الصلاة المستحبة",
+    "subtitle": "Namaz for Fulfillment of Needs (4)"
+  },
+  {
+    "id": "F38",
+    "title": "Namaz for Fulfillment of Needs (5)",
+    "urduTitle": "نمازِ قضائے حاجات (۵)",
+    "arabic": "الصلاة المستحبة",
+    "subtitle": "Namaz for Fulfillment of Needs (5)"
+  },
+  {
+    "id": "F39",
+    "title": "Namaz for More Sustenance",
+    "urduTitle": "نمازِ وسعتِ رزق",
+    "arabic": "الصلاة المستحبة",
+    "subtitle": "Namaz for More Sustenance"
+  },
+  {
+    "id": "F40",
+    "title": "Another Namaz for More Sustenance",
+    "urduTitle": "نمازِ کشائشِ رزق (۲)",
+    "arabic": "الصلاة المستحبة",
+    "subtitle": "Another Namaz for More Sustenance"
+  },
+  {
+    "id": "F41",
+    "title": "Namaz of Imam al-Mahdi (a.t.f.s.) at the Jamkaran Mosque",
+    "urduTitle": "مسجدِ جمکران میں نمازِ امام زمانہؑ",
+    "arabic": "الصلاة المستحبة",
+    "subtitle": "Namaz of Imam al-Mahdi (a.t.f.s.) at the Jamkaran Mosque"
+  },
+  {
+    "id": "F42",
+    "title": "Namaz to Dispel Fear of Oppressors",
+    "urduTitle": "ظالموں کے خوف سے نجات کی نماز",
+    "arabic": "الصلاة المستحبة",
+    "subtitle": "Namaz to Dispel Fear of Oppressors"
+  },
+  {
+    "id": "F43",
+    "title": "Dua on Seeing a Non-Muslim",
+    "urduTitle": "غیر مسلم کو دیکھنے کی دعا",
+    "arabic": "الصلاة المستحبة",
+    "subtitle": "Dua on Seeing a Non-Muslim"
+  },
+  {
+    "id": "F44",
+    "title": "Namaz for Fending Off Evil Self Inspirations",
+    "urduTitle": "وسوسۂ نفس سے حفاظت کی نماز",
+    "arabic": "الصلاة المستحبة",
+    "subtitle": "Namaz for Fending Off Evil Self Inspirations"
+  },
+  {
+    "id": "F45",
+    "title": "Namaz for Forgiveness",
+    "urduTitle": "نمازِ استغفار و بخشش",
+    "arabic": "الصلاة المستحبة",
+    "subtitle": "Namaz for Forgiveness"
+  },
+  {
+    "id": "F46",
+    "title": "Namaz for Gaining Intelligence and Good Memory",
+    "urduTitle": "ذہانت و قوتِ حافظہ کی نماز",
+    "arabic": "الصلاة المستحبة",
+    "subtitle": "Namaz for Gaining Intelligence and Good Memory"
+  },
+  {
+    "id": "F47",
+    "title": "Namaz for Seeking (Divine) Help",
+    "urduTitle": "طلبِ نصرت و مدد کی نماز",
+    "arabic": "الصلاة المستحبة",
+    "subtitle": "Namaz for Seeking (Divine) Help"
+  },
+  {
+    "id": "F48",
+    "title": "Namaz for Seeking Allah's Help in the Name of Lady Fatimah (s.a.)",
+    "urduTitle": "حضرت فاطمہؑ کے توسل سے طلبِ مدد کی نماز",
+    "arabic": "الصلاة المستحبة",
+    "subtitle": "Namaz for Seeking Allah's Help in the Name of Lady Fatimah (s.a.)"
+  },
+  {
+    "id": "F49",
+    "title": "Namaz for Seeking Allah's Help in the Name of the Prophet (s.a.w.a.) and Imam Ali (a.s.)",
+    "urduTitle": "رسولِ خداﷺ و امام علیؑ کے توسل سے نماز",
+    "arabic": "الصلاة المستحبة",
+    "subtitle": "Namaz for Seeking Allah's Help in the Name of the Prophet (s.a.w.a.) and Imam Ali (a.s.)"
+  },
+  {
+    "id": "F50",
+    "title": "Namaz for Settling Needs",
+    "urduTitle": "نمازِ برائے حصولِ حاجت",
+    "arabic": "الصلاة المستحبة",
+    "subtitle": "Namaz for Settling Needs"
+  },
+  {
+    "id": "F51",
+    "title": "Namaz for Settling the Debts and Saving from Despotic Rulers",
+    "urduTitle": "ادائیگیِ قرض و نجات از ظالم حکمران کی نماز",
+    "arabic": "الصلاة المستحبة",
+    "subtitle": "Namaz for Settling the Debts and Saving from Despotic Rulers"
+  },
+  {
+    "id": "F52",
+    "title": "Namaz for Settling the Needs",
+    "urduTitle": "نمازِ برآوردہ شدنِ حاجات",
+    "arabic": "الصلاة المستحبة",
+    "subtitle": "Namaz for Settling the Needs"
+  },
+  {
+    "id": "F53",
+    "title": "Namaz for Settling Urgent Needs",
+    "urduTitle": "فوری حاجت کے لیے نماز",
+    "arabic": "الصلاة المستحبة",
+    "subtitle": "Namaz for Settling Urgent Needs"
+  },
+  {
+    "id": "F54",
+    "title": "Namaz for Solving Difficulties",
+    "urduTitle": "مشکلات کے حل کی نماز",
+    "arabic": "الصلاة المستحبة",
+    "subtitle": "Namaz for Solving Difficulties"
+  },
+  {
+    "id": "F55",
+    "title": "Namaz for Travel",
+    "urduTitle": "نمازِ سفر",
+    "arabic": "الصلاة المستحبة",
+    "subtitle": "Namaz for Travel"
+  },
+  {
+    "id": "F56",
+    "title": "Namaz for the Removal of Difficulties",
+    "urduTitle": "دفعِ مشکلات کی نماز",
+    "arabic": "الصلاة المستحبة",
+    "subtitle": "Namaz for the Removal of Difficulties"
+  },
+  {
+    "id": "F57",
+    "title": "Duas of the Imams (a.s.) to Ward Off Evil",
+    "urduTitle": "دفعِ شر کے لیے ائمہؑ کی دعائیں",
+    "arabic": "الصلاة المستحبة",
+    "subtitle": "Duas of the Imams (a.s.) to Ward Off Evil"
+  },
+  {
+    "id": "F60",
+    "title": "Namaz of Pardon",
+    "urduTitle": "نمازِ عفو و درگزر",
+    "arabic": "الصلاة المستحبة",
+    "subtitle": "Namaz of Pardon"
+  },
+  {
+    "id": "F61",
+    "title": "Namaz of the Hungry",
+    "urduTitle": "نمازِ حاجتِ طعام",
+    "arabic": "الصلاة المستحبة",
+    "subtitle": "Namaz of the Hungry"
+  },
+  {
+    "id": "F62",
+    "title": "Namaz of Will",
+    "urduTitle": "نمازِ وصیت",
+    "arabic": "الصلاة المستحبة",
+    "subtitle": "Namaz of Will"
+  },
+  {
+    "id": "F63",
+    "title": "Namaz on Friday Nights and the Night of Eid al-Adha for Fulfillment of Needs",
+    "urduTitle": "شبِ جمعہ و شبِ عیدِ قربان کی نمازِ حاجت",
+    "arabic": "الصلاة المستحبة",
+    "subtitle": "Namaz on Friday Nights and the Night of Eid al-Adha for Fulfillment of Needs"
+  },
+  {
+    "id": "F64",
+    "title": "Namaz for Settling of Debts",
+    "urduTitle": "ادائیگیِ قرض کی نماز",
+    "arabic": "الصلاة المستحبة",
+    "subtitle": "Namaz for Settling of Debts"
+  },
+  {
+    "id": "F65",
+    "title": "Namaz of the Bedouin (Salat al-A'rabi)",
+    "urduTitle": "نمازِ اعرابی (تعلیمِ رسولﷺ)",
+    "arabic": "الصلاة المستحبة",
+    "subtitle": "Namaz of the Bedouin (Salat al-A'rabi)"
+  }
+]

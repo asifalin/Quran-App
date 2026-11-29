@@ -1,0 +1,107 @@
+[
+  {
+    "id": "D1",
+    "title": "General Taqibaat",
+    "urduTitle": "مشترکہ تعقیبات (نماز کے بعد کی دعائیں)",
+    "arabic": "تعقيبات الصلوات العامة",
+    "subtitle": "General post-prayer supplications after every Wajib Namaz"
+  },
+  {
+    "id": "AA5",
+    "title": "Duas after Every Obligatory Prayer",
+    "urduTitle": "ہر واجب نماز کے بعد کی تعقیبات",
+    "arabic": "التعقيبات المشتركة",
+    "subtitle": "Duas recited after every obligatory prayer"
+  },
+  {
+    "id": "D2",
+    "title": "Dua to be Recited after Namaz-e-Fajr",
+    "urduTitle": "نمازِ فجر کے بعد کی دعا",
+    "arabic": "دعاء بعد صلاة الفجر",
+    "subtitle": "Special supplication after Fajr prayer"
+  },
+  {
+    "id": "D3",
+    "title": "Taqibaat of Namaz-e-Fajr",
+    "urduTitle": "نمازِ فجر کی تعقیبات",
+    "arabic": "تعقيبات صلاة الفجر",
+    "subtitle": "Specific Taqibaat of Namaz-e-Fajr"
+  },
+  {
+    "id": "I17",
+    "title": "Taqibaat of the Dawn (Fajr) Prayer",
+    "urduTitle": "نمازِ فجر کی خصوصی تعقیبات",
+    "arabic": "تعقيبات الفجر الخاصة",
+    "subtitle": "Additional post-Fajr prayers & affirmations"
+  },
+  {
+    "id": "D5",
+    "title": "Taqibaat of Namaz-e-Zuhr",
+    "urduTitle": "نمازِ ظہر کی تعقیبات",
+    "arabic": "تعقيبات صلاة الظهر",
+    "subtitle": "Specific Taqibaat of Namaz-e-Zuhr"
+  },
+  {
+    "id": "D7",
+    "title": "Taqibaat of Namaz-e-Asr",
+    "urduTitle": "نمازِ عصر کی تعقیبات",
+    "arabic": "تعقيبات صلاة العصر",
+    "subtitle": "Specific Taqibaat of Namaz-e-Asr"
+  },
+  {
+    "id": "D9",
+    "title": "Taqibaat of Namaz-e-Maghrib",
+    "urduTitle": "نمازِ مغرب کی تعقیبات",
+    "arabic": "تعقيبات صلاة المغرب",
+    "subtitle": "Specific Taqibaat of Namaz-e-Maghrib & Ghufayla intro"
+  },
+  {
+    "id": "D10",
+    "title": "Taqibaat of Namaz-e-Isha",
+    "urduTitle": "نمازِ عشاء کی تعقیبات",
+    "arabic": "تعقيبات صلاة العشاء",
+    "subtitle": "Specific Taqibaat of Namaz-e-Isha"
+  },
+  {
+    "id": "D12",
+    "title": "Dua after Namaz for Seeking Sustenance",
+    "urduTitle": "نماز کے بعد وسعتِ رزق کی دعا",
+    "arabic": "دعاء طلب الرزق بعد الصلاة",
+    "subtitle": "Post-prayer supplication for halal sustenance"
+  },
+  {
+    "id": "I14",
+    "title": "General Taqibaat - 2",
+    "urduTitle": "مشترکہ تعقیبات (حصہ دوم)",
+    "arabic": "التعقيبات المشتركة (٢)",
+    "subtitle": "Additional General Taqibaat after obligatory prayers"
+  },
+  {
+    "id": "I19",
+    "title": "Thanksgiving Prostration (Sajdah al-Shukr)",
+    "urduTitle": "سجدۂ شکر کے احکام و فضائل",
+    "arabic": "سجدة الشكر",
+    "subtitle": "Rites & virtues of Sajdah al-Shukr after Namaz"
+  },
+  {
+    "id": "I20",
+    "title": "Supplicatory Utterances of the Thanksgiving Prostration",
+    "urduTitle": "سجدۂ شکر کی دعائیں اور اذکار",
+    "arabic": "أذكار سجدة الشكر",
+    "subtitle": "Supplicatory utterances during Thanksgiving Prostration"
+  },
+  {
+    "id": "I6",
+    "title": "Pre-Prayer Supplications",
+    "urduTitle": "نماز سے پہلے کی دعائیں",
+    "arabic": "أدعية قبل الصلاة",
+    "subtitle": "Supplications before standing for Namaz"
+  },
+  {
+    "id": "I7",
+    "title": "Other Etiquettes of Namaz",
+    "urduTitle": "نماز کے دیگر آداب و وظائف",
+    "arabic": "آداب الصلاة",
+    "subtitle": "Etiquettes and litanies surrounding obligatory prayer"
+  }
+]

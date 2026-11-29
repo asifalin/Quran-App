@@ -5,7 +5,16 @@ import { useAppSettings } from "@/context/AppSettingsContext";
 import { getZikrUrduTitle } from "@/data/zikrUrduTitles";
 import { useScrollMemory, useSmartBack } from "@/utils/scrollRestore";
 
-type ZikrCategory = "all" | "dua" | "ziyarat" | "amaal" | "munajat" | "sahifa";
+type ZikrCategory =
+  | "all"
+  | "dua"
+  | "ziyarat"
+  | "taqibaat"
+  | "amaal"
+  | "months"
+  | "namaz"
+  | "munajat"
+  | "sahifa";
 
 type FeaturedItem = {
   id: string;
@@ -13,6 +22,15 @@ type FeaturedItem = {
   arabic: string;
   subtitle: string;
   category: "dua" | "ziyarat" | "amaal" | "munajat";
+};
+
+type SectionEntry = {
+  id: string;
+  title: string;
+  urduTitle?: string;
+  arabic?: string;
+  subtitle?: string;
+  to?: string;
 };
 
 type ZikrIndexEntry = {
@@ -39,12 +57,31 @@ const CATEGORY_META: Record<
     badge: "Ziyarat",
     titleUr: "زیاراتِ معصومینؑ",
     subtitle:
-      "Ashura, Warith, Aminullah, Arbaeen, Jamia Kabira & sacred shrines",
+      "Ashura, Warith, Aminullah, Arbaeen, Jamia Kabira & all 14 Masumeen shrines",
+  },
+  taqibaat: {
+    badge: "Taqibaat-e-Namaz",
+    titleUr: "تعقیباتِ نماز",
+    subtitle:
+      "Post-prayer supplications after Fajr, Zuhr, Asr, Maghrib & Isha",
   },
   amaal: {
-    badge: "Taqibaat & Amaal",
-    titleUr: "تعقیباتِ نماز و روزانہ کے اعمال",
-    subtitle: "Post-prayer supplications, Hadith al-Kisa & daily amaal",
+    badge: "Daily Amaal",
+    titleUr: "روزانہ کے اعمال، دعائیں و احادیث",
+    subtitle:
+      "Hadith al-Kisa, Daily Duas, Sahifa Sajjadiya, Wazaif & Hadith Books",
+  },
+  months: {
+    badge: "Monthly Amaal",
+    titleUr: "ماہانہ اعمال (۱۲ اسلامی مہینے)",
+    subtitle:
+      "Complete Amaal, Duas & Ziyarat for all 12 Hijri months (Muharram to Dhul-Hijjah)",
+  },
+  namaz: {
+    badge: "Mustahab Namazen",
+    titleUr: "مستحب نمازیں (نماز)",
+    subtitle:
+      "Namaz-e-Shab, Jafar Tayyar, Ghufayla, Wahshat, Masumeen & Nafilah",
   },
   munajat: {
     badge: "Munajat",
@@ -460,47 +497,12 @@ const FEATURED_SHIA_LIBRARY: FeaturedItem[] = [
     category: "ziyarat",
   },
 
-  // Amaal & Taqibaat
+  // Amaal
   {
     id: "E14",
     title: "Hadith al-Kisa",
     arabic: "حديث الكساء",
     subtitle: "Narration of the Cloak — Ahlulbayt (a.s.)",
-    category: "amaal",
-  },
-  {
-    id: "AA5",
-    title: "Taqibat (Post-Prayer Duas)",
-    arabic: "تعقيبات الصلوات",
-    subtitle: "Essential supplications after every obligatory Namaz",
-    category: "amaal",
-  },
-  {
-    id: "AS20",
-    title: "Dua Makarim al-Akhlaq",
-    arabic: "دعاء مكارم الأخلاق",
-    subtitle: "Sahifa Sajjadiya 20 — Noble Moral Traits",
-    category: "amaal",
-  },
-  {
-    id: "AS31",
-    title: "Dua al-Tawbah (Repentance)",
-    arabic: "دعاء التوبة",
-    subtitle: "Sahifa Sajjadiya 31 — Seeking forgiveness from Allah",
-    category: "amaal",
-  },
-  {
-    id: "AS15",
-    title: "Dua When Sick (Shifa)",
-    arabic: "دعاء عند المرض",
-    subtitle: "Sahifa Sajjadiya 15 — Prayer for healing and health",
-    category: "amaal",
-  },
-  {
-    id: "AS24",
-    title: "Dua for Parents",
-    arabic: "دعاء للوالدين",
-    subtitle: "Sahifa Sajjadiya 24 — Supplication for mother and father",
     category: "amaal",
   },
 
@@ -704,6 +706,9 @@ const FEATURED_SHIA_LIBRARY: FeaturedItem[] = [
 ];
 
 let zikrIndexCache: ZikrIndexEntry[] | null = null;
+const sectionFileCache: Partial<
+  Record<"taqibaat" | "amaal" | "months" | "namaz", SectionEntry[]>
+> = {};
 
 export function DuasPage() {
   const navigate = useNavigate();
@@ -713,21 +718,66 @@ export function DuasPage() {
   const category: ZikrCategory =
     catParam === "dua" ||
     catParam === "ziyarat" ||
+    catParam === "taqibaat" ||
     catParam === "amaal" ||
+    catParam === "months" ||
+    catParam === "namaz" ||
     catParam === "munajat" ||
     catParam === "sahifa"
       ? catParam
       : "all";
 
+  const isDedicatedSection =
+    category === "taqibaat" ||
+    category === "amaal" ||
+    category === "months" ||
+    category === "namaz";
+
   const [query, setQuery] = useState("");
   const [allIndex, setAllIndex] = useState<ZikrIndexEntry[]>(
     () => zikrIndexCache ?? []
   );
-  const [loadingIndex, setLoadingIndex] = useState(!zikrIndexCache);
+  const [sectionEntries, setSectionEntries] = useState<SectionEntry[]>(() =>
+    isDedicatedSection ? sectionFileCache[category] ?? [] : []
+  );
+  const [loadingIndex, setLoadingIndex] = useState(() =>
+    isDedicatedSection ? !sectionFileCache[category] : !zikrIndexCache
+  );
   const handleBack = useSmartBack("/");
   useScrollMemory(`duas-${category}`, !loadingIndex);
 
   useEffect(() => {
+    if (
+      category === "taqibaat" ||
+      category === "amaal" ||
+      category === "months" ||
+      category === "namaz"
+    ) {
+      const cachedSec = sectionFileCache[category];
+      if (cachedSec) {
+        setSectionEntries(cachedSec);
+        setLoadingIndex(false);
+        return;
+      }
+      let mounted = true;
+      setLoadingIndex(true);
+      fetch(`/data/sections/${category}.json`)
+        .then((r) => (r.ok ? r.json() : []))
+        .then((list: SectionEntry[]) => {
+          if (mounted && Array.isArray(list)) {
+            sectionFileCache[category] = list;
+            setSectionEntries(list);
+          }
+        })
+        .catch(() => {})
+        .finally(() => {
+          if (mounted) setLoadingIndex(false);
+        });
+      return () => {
+        mounted = false;
+      };
+    }
+
     if (zikrIndexCache) {
       setAllIndex(zikrIndexCache);
       setLoadingIndex(false);
@@ -761,14 +811,31 @@ export function DuasPage() {
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [category]);
 
   const availableIds = useMemo(
     () => (allIndex.length > 0 ? new Set(allIndex.map((x) => x.id)) : null),
     [allIndex]
   );
 
+  const filteredDedicatedSection = useMemo(() => {
+    if (!isDedicatedSection) return [];
+    const qRaw = query.trim();
+    const q = qRaw.toLowerCase();
+    return sectionEntries.filter((item) => {
+      if (!q) return true;
+      const urTitle = getZikrUrduTitle(item.id, item.title, item.urduTitle);
+      return (
+        urTitle.includes(qRaw) ||
+        item.title.toLowerCase().includes(q) ||
+        (item.arabic && item.arabic.includes(qRaw)) ||
+        (item.subtitle && item.subtitle.toLowerCase().includes(q))
+      );
+    });
+  }, [isDedicatedSection, sectionEntries, query]);
+
   const filteredFeatured = useMemo(() => {
+    if (isDedicatedSection) return [];
     const qRaw = query.trim();
     const q = qRaw.toLowerCase();
     return FEATURED_SHIA_LIBRARY.filter((item) => {
@@ -787,41 +854,9 @@ export function DuasPage() {
         item.subtitle.toLowerCase().includes(q)
       );
     });
-  }, [category, query, availableIds]);
+  }, [category, isDedicatedSection, query, availableIds]);
 
-  function isExcludedFromDuas(id: string): boolean {
-    if (id.includes("~")) return true;
-    const quranMatch = /^A(\d+)$/i.exec(id);
-    if (quranMatch) {
-      const num = Number(quranMatch[1]);
-      if (num >= 5 && num <= 118) return true;
-    }
-    return false;
-  }
-
-  const searchResults = useMemo(() => {
-    const qRaw = query.trim();
-    const q = qRaw.toLowerCase();
-    if (category !== "amaal" || q.length < 2) return [];
-    const featuredIds = new Set(FEATURED_SHIA_LIBRARY.map((f) => f.id));
-    const seen = new Set<string>();
-    return allIndex
-      .filter((item) => {
-        if (
-          isExcludedFromDuas(item.id) ||
-          featuredIds.has(item.id) ||
-          seen.has(item.id)
-        ) {
-          return false;
-        }
-        const urTitle = getZikrUrduTitle(item.id, item.title);
-        const match =
-          item.title.toLowerCase().includes(q) || urTitle.includes(qRaw);
-        if (match) seen.add(item.id);
-        return match;
-      })
-      .slice(0, 40);
-  }, [allIndex, query, category]);
+  const searchResults: ZikrIndexEntry[] = [];
 
   const sahifaItems = useMemo(() => {
     if (category !== "sahifa") return [];
@@ -851,43 +886,7 @@ export function DuasPage() {
       });
   }, [category, allIndex, query]);
 
-  const categoryExtraItems = useMemo(() => {
-    if (category !== "amaal") return [];
-    const qRaw = query.trim();
-    const q = qRaw.toLowerCase();
-    const featuredIds = new Set(FEATURED_SHIA_LIBRARY.map((f) => f.id));
-    const seen = new Set<string>();
-    return allIndex.filter((item) => {
-      if (
-        isExcludedFromDuas(item.id) ||
-        featuredIds.has(item.id) ||
-        seen.has(item.id)
-      ) {
-        return false;
-      }
-      const t = item.title.toLowerCase();
-      const urTitle = getZikrUrduTitle(item.id, item.title);
-      const isMunajat =
-        t.includes("munajat") ||
-        /^H\d+$/i.test(item.id) ||
-        item.id === "Y4";
-      const isAmaal =
-        !isMunajat &&
-        (t.includes("taqibat") ||
-          t.includes("taqibaat") ||
-          t.includes("amaal") ||
-          t.includes("namaz") ||
-          t.includes("salawat") ||
-          t.includes("hirz") ||
-          item.id.startsWith("D") ||
-          item.id.startsWith("I"));
-
-      if (!isAmaal) return false;
-      if (q && !t.includes(q) && !urTitle.includes(qRaw)) return false;
-      seen.add(item.id);
-      return true;
-    });
-  }, [category, allIndex, query]);
+  const categoryExtraItems: ZikrIndexEntry[] = [];
 
   const headerMeta = CATEGORY_META[category];
 
@@ -931,7 +930,71 @@ export function DuasPage() {
         </div>
 
         <section className="surah-grid" aria-label={headerMeta.badge}>
-          {category === "sahifa" ? (
+          {isDedicatedSection ? (
+            <>
+              {loadingIndex && filteredDedicatedSection.length === 0 && (
+                <p className="status-text" dir="rtl">
+                  {headerMeta.titleUr} لوڈ ہو رہا ہے…
+                </p>
+              )}
+              {filteredDedicatedSection.map((item) => {
+                const fav = isDuaFavorite(item.id);
+                const urTitle = getZikrUrduTitle(
+                  item.id,
+                  item.title,
+                  item.urduTitle
+                );
+                return (
+                  <div key={item.id} className="surah-card-wrap">
+                    <button
+                      type="button"
+                      className="surah-card-btn"
+                      onClick={() =>
+                        item.to ? navigate(item.to) : openDua(item.id)
+                      }
+                    >
+                      <div className="surah-card-inner surah-card-inner-rtl">
+                        {item.arabic && (
+                          <span className="surah-card-arabic" dir="rtl">
+                            {item.arabic}
+                          </span>
+                        )}
+                        <span className="surah-card-urdu-title" dir="rtl">
+                          {urTitle}
+                        </span>
+                        {item.subtitle && (
+                          <span className="dua-card-subtitle">
+                            {item.subtitle}
+                          </span>
+                        )}
+                      </div>
+                    </button>
+                    {!item.to && (
+                      <button
+                        type="button"
+                        className={`card-fav-btn${fav ? " active" : ""}`}
+                        onClick={() =>
+                          toggleFavoriteDua({
+                            id: item.id,
+                            title: urTitle,
+                            arabic: item.arabic,
+                          })
+                        }
+                        aria-label={
+                          fav
+                            ? `Remove ${urTitle} from Favorites`
+                            : `Add ${urTitle} to Favorites`
+                        }
+                        title={fav ? "Remove from Favorites" : "Add to Favorites"}
+                      >
+                        {fav ? "♥" : "♡"}
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+            </>
+          ) : category === "sahifa" ? (
             <>
               {loadingIndex && sahifaItems.length === 0 && (
                 <p className="status-text">صحیفۂ سجادیہ لوڈ ہو رہا ہے…</p>

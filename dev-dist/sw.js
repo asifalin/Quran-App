@@ -78,7 +78,7 @@ define(['./workbox-b31887cd'], (function (workbox) { 'use strict';
    */
   workbox.precacheAndRoute([{
     "url": "index.html",
-    "revision": "0.6v93t78cup"
+    "revision": "0.u5os4t3eej"
   }], {});
   workbox.cleanupOutdatedCaches();
   workbox.registerRoute(new workbox.NavigationRoute(workbox.createHandlerBoundToURL("index.html"), {
@@ -129,6 +129,15 @@ define(['./workbox-b31887cd'], (function (workbox) { 'use strict';
   }), 'GET');
   workbox.registerRoute(/^https:\/\/verses\.quran\.com\/.*/i, new workbox.CacheFirst({
     "cacheName": "quran-offline-audio-v1",
+    plugins: [new workbox.ExpirationPlugin({
+      maxEntries: 500,
+      maxAgeSeconds: 15552000
+    }), new workbox.CacheableResponsePlugin({
+      statuses: [0, 200]
+    })]
+  }), 'GET');
+  workbox.registerRoute(/^https:\/\/(everyayah\.com|mirrors\.quranicaudio\.com)\/.*/i, new workbox.CacheFirst({
+    "cacheName": "quran-qari-audio-v1",
     plugins: [new workbox.ExpirationPlugin({
       maxEntries: 500,
       maxAgeSeconds: 15552000

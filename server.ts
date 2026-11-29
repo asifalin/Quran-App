@@ -1,4 +1,5 @@
 import express from "express";
+import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { Readable } from "node:stream";
@@ -14,6 +15,10 @@ const ALLOWED_AUDIO_PREFIXES = [
   "https://mirrors.quranicaudio.com/",
   "https://pub-ee9041af06e644c2932c50c137c28aef.r2.dev/",
   "https://mp3.duas.org/",
+  "https://www.duas.org/",
+  "https://shiavoice.com/",
+  "https://static.rafed.net/",
+  "https://www.nahjalbalagha.org/",
 ];
 
 const ttsCache = new Map<string, Buffer>();
@@ -33,6 +38,65 @@ function setTtsCache(key: string, buf: Buffer) {
     }
   }
   ttsCache.set(key, buf);
+}
+
+function shiftPitchToMaleVoice(inputBuf: Buffer): Promise<Buffer> {
+  return new Promise((resolve) => {
+    try {
+      const ff = spawn(
+        "ffmpeg",
+        [
+          "-hide_banner",
+          "-loglevel",
+          "error",
+          "-i",
+          "pipe:0",
+          "-af",
+          "rubberband=pitch=0.74:formant=shifted",
+          "-f",
+          "mp3",
+          "-b:a",
+          "64k",
+          "pipe:1",
+        ],
+        { stdio: ["pipe", "pipe", "ignore"] }
+      );
+
+      const chunks: Buffer[] = [];
+      let settled = false;
+
+      const finish = (out: Buffer) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        resolve(out);
+      };
+
+      const timer = setTimeout(() => {
+        try {
+          ff.kill("SIGKILL");
+        } catch {
+          // ignore
+        }
+        finish(inputBuf);
+      }, 6000);
+
+      ff.stdout.on("data", (chunk: Buffer) => chunks.push(chunk));
+      ff.on("error", () => finish(inputBuf));
+      ff.on("close", (code) => {
+        if (code === 0 && chunks.length > 0) {
+          finish(Buffer.concat(chunks));
+        } else {
+          finish(inputBuf);
+        }
+      });
+
+      ff.stdin.on("error", () => {});
+      ff.stdin.end(inputBuf);
+    } catch {
+      resolve(inputBuf);
+    }
+  });
 }
 
 function setAudioProxyCache(key: string, contentType: string, buf: Buffer) {
@@ -151,7 +215,7 @@ async function startServer() {
       return;
     }
 
-    const cacheKey = `${tl}:${rawText}`;
+    const cacheKey = `male:${tl}:${rawText}`;
     const cached = ttsCache.get(cacheKey);
     if (cached) {
       res.setHeader("Content-Type", "audio/mpeg");
@@ -179,17 +243,18 @@ async function startServer() {
         return;
       }
 
-      const buf = Buffer.from(await upstream.arrayBuffer());
-      if (buf.length === 0) {
+      const rawBuf = Buffer.from(await upstream.arrayBuffer());
+      if (rawBuf.length === 0) {
         res.status(502).json({ error: "Empty TTS audio." });
         return;
       }
 
-      setTtsCache(cacheKey, buf);
+      const maleBuf = await shiftPitchToMaleVoice(rawBuf);
+      setTtsCache(cacheKey, maleBuf);
       res.setHeader("Content-Type", "audio/mpeg");
-      res.setHeader("Content-Length", String(buf.length));
+      res.setHeader("Content-Length", String(maleBuf.length));
       res.setHeader("Cache-Control", "public, max-age=604800");
-      res.status(200).send(buf);
+      res.status(200).send(maleBuf);
     } catch {
       res.status(502).json({ error: "TTS service unavailable." });
     }

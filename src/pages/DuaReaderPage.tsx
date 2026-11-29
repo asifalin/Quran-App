@@ -11,10 +11,11 @@ import {
 } from "@/utils/offlineCache";
 import { useSmartBack } from "@/utils/scrollRestore";
 import {
-  isSpeechSupported,
-  speakSegmentText,
-  stopSpeech,
-} from "@/utils/speechPlayer";
+  cleanForTts,
+  playMaleTtsSingleChunk,
+  splitIntoTtsChunks,
+  stopMaleTtsSpeech,
+} from "@/utils/maleTtsPlayer";
 
 type DuaSegment = {
   index: number;
@@ -29,12 +30,6 @@ type DuaAudioTrack = {
   url: string;
   label: string;
   reciter?: string;
-};
-
-type VoiceQueueItem = {
-  segIdx: number;
-  tl: "ar" | "en" | "ur";
-  text: string;
 };
 
 type CachedDuaPayload = {
@@ -53,16 +48,22 @@ const duaMemoryCache = new Map<string, CachedDuaPayload>();
 
 const SPEED_OPTIONS = [0.75, 1, 1.25, 1.5, 2] as const;
 
-// Concise Urdu merits/introductions for major Duas & Ziyarat (replaces long English intros)
+// Complete Urdu merits & explanations for Duas, Ziyarat & Baqiyat al-Salihat
 const URDU_MERITS_SUMMARY: Record<string, string> = {
   D1: "نمازِ واجب کے فوراً بعد دنیاوی مشاغل میں لگ جانے کے بجائے اللہ تعالیٰ کی بارگاہ میں ٹھہر کر دعا، ذکر اور تسبیحِ فاطمہ زہراؑ پڑھنا تعقیب کہلاتا ہے۔ روایات کے مطابق ہر تعقیب دعا ہے، اس سے رزق میں وسعت آتی ہے، نماز کی تکمیل ہوتی ہے اور ہزار رکعت نماز کا ثواب ملتا ہے۔",
   E9: "امام زین العابدینؑ سے منقول دعائے امان ہر قسم کے خوف، مصیبت، دشمن کے شر اور دنیا و آخرت کی سختیوں سے حفاظت اور دل کے سکون کے لیے نہایت مجرب دعا ہے۔",
+  E10: "دعائے عشرات صبح و شام پڑھی جانے والی نہایت عظیم دعا ہے جس میں دس بار تسبیحات و اذکار شامل ہیں۔ احادیث میں آیا ہے کہ اس کے پڑھنے سے انسان شیاطین کے شر سے محفوظ رہتا ہے اور نامۂ اعمال میں عظیم نیکیاں لکھی جاتی ہیں۔",
+  E11: "دعائے یستشیر رسولِ اکرمﷺ نے حضرت علیؑ کو تعلیم فرمائی اور فرمایا کہ یہ عرشِ الٰہی کے خزانوں میں سے ہے؛ اس کے پڑھنے والے کے تمام جائز مقاصد پورے ہوتے ہیں اور قلب کو نورانیت حاصل ہوتی ہے۔",
+  E14: "حدیثِ کساء پنجتنِ پاکؑ (رسولِ خداﷺ، امام علیؑ، حضرت فاطمہ زہراؑ، امام حسنؑ و امام حسینؑ) کی عظیم ترین فضیلت، عصمت اور تطہیر کا مستند بیان ہے۔ جس محفل میں یہ حدیث پڑھی جائے وہاں رحمتِ الٰہی نازل ہوتی ہے، غم دور ہوتے ہیں اور حاجات پوری ہوتی ہیں۔",
   E18: "امام جعفر صادقؑ نے فرمایا کہ جو شخص چالیس صبح تک دعائے عہد پڑھے وہ امام زمانہ (عج) کے انصار میں شمار ہوگا اور اگر ظہور سے پہلے انتقال کر جائے تو اللہ اسے قبر سے زندہ فرمائے گا۔",
   E19: "امام زمانہ (عج) کی سلامتی اور ظہور کے لیے پڑھی جانے والی مشہور دعا (اللّٰهم کن لولیک الحجۃ بن الحسن) جو خصوصاً شبِ قدر اور ہر نماز کے بعد پڑھی جاتی ہے۔",
   E24: "دعائے توسل علامہ مجلسیؒ نے معتبر کتب سے نقل فرمائی ہے کہ چودہ معصومینؑ کے وسیلے سے اللہ کی بارگاہ میں دعا مانگنا قبولیتِ حاجات کا یقینی ذریعہ ہے۔",
   E26: "دعائے سمات جمعہ کے آخری اوقات میں پڑھی جاتی ہے، اس میں اسمِ اعظم شامل ہے اور امام محمد باقرؑ و امام جعفر صادقؑ سے اس کی عظیم فضیلت مروی ہے۔",
+  E27: "دعائے مشلول حضرت امیرالمؤمنینؑ نے ایک مفلوج نوجوان کو تعلیم فرمائی جس کی برکت سے وہ فوراً صحت یاب ہو گیا۔ یہ دعا اسمِ اعظم پر مشتمل ہے اور بیماریوں و سختیوں سے شفاء کے لیے بے مثال ہے۔",
+  E28: "دعائے مجیر رسولِ اکرمﷺ پر حضرت جبرائیلؑ نازل لے کر آئے؛ اس میں اللہ کے اسمائے حسنیٰ کا واسطہ دے کر آگ، عذاب اور دنیا و آخرت کی آفات سے پناہ مانگی جاتی ہے۔",
   E29: "دعائے جوشن کبیر میں اللہ تعالیٰ کے ایک ہزار اسمائے حسنیٰ ہیں جو حضرت جبرائیلؑ نے رسولِ اکرمﷺ کو جنگِ احد کے موقع پر بطورِ حفاظت تعلیم فرمائے۔",
   E31: "دعائے کمیل حضرت امیرالمؤمنین امام علیؑ نے اپنے صحابی کمیل بن زیاد کو شبِ برات اور ہر شبِ جمعہ کو پڑھنے کی تعلیم فرمائی؛ یہ بخششِ گناہ، دفعِ شر اور وسعتِ رزق کی عظیم دعا ہے۔",
+  E33: "دعائے نور حضرت فاطمہ زہراؑ سے منقول ہے جسے آپؑ نے حضرت سلمان فارسیؒ کو بخار اور ہر قسم کی بیماری و مصیبت سے بچاؤ کے لیے عطا فرمایا تھا۔",
   E34: "دعائے ندبہ عیدین اور ہر جمعہ کی صبح امام زمانہ (عج) کے فراق اور ظہور کے اشتیاق میں پڑھی جانے والی نہایت رقت انگیز دعا ہے۔",
   E35: "دعائے صباح امام علیؑ کی صبح کے وقت پڑھی جانے والی مشہور مناجات و دعا ہے۔",
   G1: "زیارتِ آلِ یٰسین امام زمانہ (عج) کی مشہور ترین زیارت ہے جو خود ناحیۂ مقدسہ سے صادر ہوئی ہے اور ہر وقت پڑھی جا سکتی ہے۔",
@@ -70,11 +71,31 @@ const URDU_MERITS_SUMMARY: Record<string, string> = {
   G3: "زیارتِ اربعین ۲۰ صفر کو شہدائے کربلا اور امام حسینؑ کی چہلم کے موقع پر پڑھی جاتی ہے؛ امام حسن عسکریؑ نے اسے مومن کی پانچ نشانیوں میں شمار فرمایا ہے۔",
   G4: "زیارتِ عاشوراء حدیثِ قدسی کی حیثیت رکھتی ہے۔ امام محمد باقرؑ نے فرمایا کہ جو شخص روزانہ خلوصِ نیت سے زیارتِ عاشوراء پڑھے، اللہ اس کے لیے ہزار حج و عمرہ کا ثواب لکھتا ہے اور اس کی حاجات پوری فرماتا ہے۔",
   G11: "زیارتِ ناحیہ مقدسہ امام زمانہ (عج) سے مروی کربلا کے شہداء اور امام حسینؑ کے مصائب پر مشتمل عظیم زیارت ہے۔",
+  G12: "زیارتِ جامعہ صغیرہ تمام چودہ معصومینؑ کی مختصر مگر نہایت بلیغ و جامع زیارت ہے جو امام محمد تقیؑ یا امام علی نقیؑ سے منقول ہے۔",
   G13: "زیارتِ جامعہ کبیرہ امام علی نقیؑ سے مروی تمام چودہ معصومینؑ کی معرفت اور ولایت پر مشتمل سب سے جامع زیارت ہے۔",
+  G50: "زیارتِ خاتم الانبیاء حضرت محمد مصطفیٰﷺ: روضۂ رسولﷺ یا دور سے سلام و درود پیش کرنے کی مسنون زیارت جس میں آپﷺ کی نبوت، رسالت اور امانت کی ادائیگی کی گواہی دی جاتی ہے۔",
+  G51: "زیارتِ امیرالمؤمنین امام علیؑ (مطلقہ): نجفِ اشرف میں یا دور سے مولا علیؑ پر سلام پیش کرنے کی معتبر زیارت جس میں آپؑ کی ولایت، عدل اور شجاعت کا اقرار ہے۔",
+  G52: "زیارتِ صدیقۂ طاہرہ حضرت فاطمہ زہراؑ: خاتونِ جنت پر سلام پیش کرنے کی معتبر زیارت جو خاص طور پر یومِ ولادت، شہادت اور ایامِ فاطمیہ میں پڑھی جاتی ہے۔",
+  G53: "زیارتِ امام حسن مجتبیٰؑ: جنت البقیع کے مظلوم امام، سبطِ اکبر رسولﷺ امام حسنؑ کی معتبر زیارت۔",
+  AE3: "زیارتِ امام علی بن موسیٰ الرضاؑ: مشہد مقدس میں غریب الغرباء، سلطانِ خراسان آٹھویں امامؑ پر سلام پیش کرنے کی مشہور ترین زیارت۔",
+  AP8: "زیارتِ ائمہ بقیعؑ: مدینہ منورہ میں جنت البقیع میں مدفون چار ائمہؑ (امام حسنؑ، امام زین العابدینؑ، امام محمد باقرؑ اور امام جعفر صادقؑ) کی مشترکہ زیارت۔",
+  AH9: "زیارتِ امامین کاظمینؑ: کاظمین شریف میں مدفون ساتویں امام حضرت موسیٰ کاظمؑ اور نویں امام حضرت محمد تقی الجوادؑ کی معتبر زیارت۔",
+  AL1: "زیارتِ امامین عسکریینؑ: سامراء میں مدفون دسویں امام حضرت علی نقیؑ اور گیارہویں امام حضرت حسن عسکریؑ کی مشترکہ زیارت۔",
+  AC1: "زیارتِ یومِ غدیر: ۱۸ ذی الحجہ عیدِ غدیر خم کے دن امام جعفر صادقؑ سے مروی امیرالمؤمنینؑ کی عظیم ترین زیارت جس میں تمام قرآنی آیاتِ ولایت و مناقب کا ذکر ہے۔",
   AG14: "زیارتِ وارث امام جعفر صادقؑ سے مروی امام حسینؑ کی مشہور ترین زیارت ہے جس میں آپؑ کو تمام انبیاءؑ کا وارث قرار دیا گیا ہے۔",
+  AG18: "زیارتِ قمر بنی ہاشم حضرت عباس بن علیؑ: شہنشاہِ وفا، علمدارِ کربلا حضرت ابوالفضل العباسؑ کے روضے پر پڑھی جانے والی نہایت مؤثر زیارت۔",
   AA10: "دعائے افتتاح ماہِ رمضان کی ہر رات پڑھی جانے والی دعا ہے جسے امام زمانہ (عج) نے تعلیم فرمایا۔",
   AA12: "دعائے ابو حمزہ ثمالی امام زین العابدینؑ ماہِ رمضان کی سحریوں میں تلاوت فرمایا کرتے تھے۔",
   AC12: "دعائے عرفہ ۹ ذی الحجہ کو میدانِ عرفات میں امام حسینؑ کی عظیم ترین مناجات و دعا ہے۔",
+  I1: "طلوعِ فجر سے طلوعِ آفتاب کا وقت روایات میں نزولِ برکات اور تقسیمِ رزق کا وقت قرار دیا گیا ہے؛ اس دوران تلاوتِ قرآن، تسبیحاتِ اربعہ اور دعائے صباح پڑھنے کی بڑی فضیلت ہے۔",
+  I4: "وضو کے ہر مرحلے (ہاتھ دھونے، کلی کرنے، چہرہ اور مسح کرنے) کی مسنون دعائیں پڑھنے سے وضو نورانیتِ قلب اور گناہوں کی مغفرت کا سبب بنتا ہے۔",
+  I5: "مسجد میں داخل ہوتے وقت دائیں قدم سے داخل ہونا، درود پڑھنا اور دعا مانگنا مومن کو شیطان کے شر سے محفوظ رکھتا ہے۔",
+  I24: "سونے سے پہلے تسبیحِ فاطمہ زہراؑ، آیۃ الکرسی اور چاروں قل پڑھنا روح کی حفاظت اور قبولیتِ عبادت کا باعث بنتا ہے۔",
+  I28: "احادیثِ معصومینؑ میں وارد عظیم ثواب والے صلوات و درود جو گناہوں کی بخشش، حاجات کی برآری اور قربِ الٰہی کا ذریعہ ہیں۔",
+  I65: "مرحومین، والدین اور مؤمنین کو ایصالِ ثواب (نمازِ ہدیہ، صدقہ، تلاوتِ قرآن اور استغفار) پہنچانا زندہ اور مرحوم دونوں کے لیے باعثِ رحمت و برکت ہے۔",
+  I98: "رسولِ اکرمﷺ نے حضرت فاطمہ زہراؑ کو ہر نماز کے بعد ۳۴ مرتبہ اللہ اکبر، ۳۳ مرتبہ الحمد للہ اور ۳۳ مرتبہ سبحان اللہ (تسبیحِ فاطمہؑ) عطا فرمائی جو ہزار رکعت نماز سے افضل ہے۔",
+  I111: "سورۂ اخلاص (قل هو الله احد) کو قرآنِ مجید کی ایک تہائی کے برابر قرار دیا گیا ہے؛ اس کی کثرتِ تلاوت سے دنیا و آخرت کی برکتیں نصیب ہوتی ہیں۔",
+  I112: "عقیق کی انگوٹھی پہننا سنتِ رسولﷺ و ائمہؑ ہے؛ عقیق فقر کو دور کرتا ہے اور ہر شر و بلا سے حفاظت کا ذریعہ ہے۔",
 };
 
 function hasArabic(text: string): boolean {
@@ -103,48 +124,16 @@ function isBismillahLine(text: string): boolean {
   );
 }
 
-function splitTtsChunks(raw: string, maxLen = 160): string[] {
-  const cleaned = raw.replace(/\s+/g, " ").trim();
-  if (!cleaned) return [];
-  if (cleaned.length <= maxLen) return [cleaned];
-
-  const sentences = cleaned.split(/(?<=[.!?،؛۔])\s+/);
-  const chunks: string[] = [];
-  let buffer = "";
-
-  const pushWordSplit = (part: string) => {
-    const words = part.split(" ");
-    let line = "";
-    for (const w of words) {
-      if (!w) continue;
-      if ((line ? `${line} ${w}` : w).length <= maxLen) {
-        line = line ? `${line} ${w}` : w;
-      } else {
-        if (line) chunks.push(line);
-        line = w.length > maxLen ? w.slice(0, maxLen) : w;
-      }
-    }
-    if (line) chunks.push(line);
-  };
-
-  for (const s of sentences) {
-    const candidate = buffer ? `${buffer} ${s}` : s;
-    if (candidate.length <= maxLen) {
-      buffer = candidate;
-    } else {
-      if (buffer) {
-        chunks.push(buffer);
-        buffer = "";
-      }
-      if (s.length <= maxLen) {
-        buffer = s;
-      } else {
-        pushWordSplit(s);
-      }
-    }
+function formatAudioTime(seconds: number): string {
+  if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
+  const total = Math.floor(seconds);
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  if (h > 0) {
+    return `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
   }
-  if (buffer) chunks.push(buffer);
-  return chunks;
+  return `${m}:${String(s).padStart(2, "0")}`;
 }
 
 function parseDuaPayload(
@@ -285,34 +274,33 @@ export function DuaReaderPage() {
   const [showTranslit, setShowTranslit] = useState<boolean>(
     settings.showTransliteration
   );
-  const [verseByVerse, setVerseByVerse] = useState(false);
-  const [meritsExpanded, setMeritsExpanded] = useState(false);
+  const [verseByVerse, setVerseByVerse] = useState(true);
+  const [meritsExpanded, setMeritsExpanded] = useState(true);
   const [selectedTrackIdx, setSelectedTrackIdx] = useState(0);
+  const [aiVoiceLang, setAiVoiceLang] = useState<"ar" | "ur">("ar");
 
-  // Unified audio state (MP3 track when available, guaranteed audible TTS voice otherwise or on line tap)
-  const [activeEngine, setActiveEngine] = useState<"mp3" | "voice">(
-    initialCached && initialCached.tracks.length > 0 ? "mp3" : "voice"
-  );
+  // Verified human reciter MP3 playback state + Male AI Voice state (only when tracks.length === 0)
   const [isPlaying, setIsPlaying] = useState(false);
   const [isAudioLoading, setIsAudioLoading] = useState(false);
   const [playbackSpeed, setPlaybackSpeed] = useState<number>(1);
   const [audioExpanded, setAudioExpanded] = useState(false);
   const [audioError, setAudioError] = useState<string | null>(null);
   const [activeSegmentIdx, setActiveSegmentIdx] = useState<number | null>(null);
+  const [audioCurrentTime, setAudioCurrentTime] = useState(0);
+  const [audioDuration, setAudioDuration] = useState(0);
 
   const [cachedTracksCount, setCachedTracksCount] = useState(0);
   const [downloadingAudio, setDownloadingAudio] = useState(false);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const loadedTrackIdxRef = useRef<number>(-1);
   const playTokenRef = useRef(0);
-  const voiceQueueRef = useRef<VoiceQueueItem[]>([]);
-  const voicePosRef = useRef(0);
+  const pausedVoiceSegRef = useRef<number | null>(null);
+  const voiceLoopActiveRef = useRef(false);
   const segmentRefs = useRef<Record<number, HTMLElement | null>>({});
 
   const speedRef = useRef(playbackSpeed);
   speedRef.current = playbackSpeed;
-  const langRef = useRef(lang);
-  langRef.current = lang;
 
   useEffect(() => {
     if (audioRef.current) {
@@ -322,21 +310,26 @@ export function DuaReaderPage() {
 
   function stopAllAudio() {
     playTokenRef.current += 1;
-    stopSpeech();
+    voiceLoopActiveRef.current = false;
+    pausedVoiceSegRef.current = null;
+    stopMaleTtsSpeech();
     if (audioRef.current) {
       audioRef.current.pause();
       audioRef.current.onended = null;
       audioRef.current.onerror = null;
       audioRef.current.oncanplay = null;
+      audioRef.current.onloadedmetadata = null;
       audioRef.current.onplaying = null;
+      audioRef.current.ontimeupdate = null;
       audioRef.current.src = "";
       audioRef.current = null;
     }
-    voiceQueueRef.current = [];
-    voicePosRef.current = 0;
+    loadedTrackIdxRef.current = -1;
     setIsPlaying(false);
     setIsAudioLoading(false);
     setActiveSegmentIdx(null);
+    setAudioCurrentTime(0);
+    setAudioDuration(0);
   }
 
   useEffect(() => {
@@ -345,13 +338,12 @@ export function DuaReaderPage() {
     setAudioError(null);
     setSelectedTrackIdx(0);
     setDownloadingAudio(false);
-    setMeritsExpanded(false);
+    setMeritsExpanded(true);
     stopAllAudio();
 
     const cached = duaMemoryCache.get(id);
     if (cached) {
       setPayload(cached);
-      setActiveEngine(cached.tracks.length > 0 ? "mp3" : "voice");
       if (
         cached.segments.length === 0 &&
         cached.urduProseLines.length > 0 &&
@@ -383,7 +375,6 @@ export function DuaReaderPage() {
         const parsed = parseDuaPayload(id, localJson);
         duaMemoryCache.set(id, parsed);
         setPayload(parsed);
-        setActiveEngine(parsed.tracks.length > 0 ? "mp3" : "voice");
         if (
           parsed.segments.length === 0 &&
           parsed.urduProseLines.length > 0 &&
@@ -413,12 +404,12 @@ export function DuaReaderPage() {
   }, [id]);
 
   useEffect(() => {
-    if (activeSegmentIdx === null) return;
-    const el = segmentRefs.current[activeSegmentIdx];
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (activeSegmentIdx === null || !isPlaying) return;
+    const targetEl = segmentRefs.current[activeSegmentIdx];
+    if (targetEl) {
+      targetEl.scrollIntoView({ behavior: "smooth", block: "center" });
     }
-  }, [activeSegmentIdx]);
+  }, [activeSegmentIdx, isPlaying]);
 
   const title = payload?.title ?? "لوڈ ہو رہا ہے…";
   const merits = payload?.merits ?? null;
@@ -428,6 +419,19 @@ export function DuaReaderPage() {
   const urduProseLines = payload?.urduProseLines ?? [];
   const englishProseLines = payload?.englishProseLines ?? [];
   const tracks = payload?.tracks ?? [];
+
+  const mp3Timeline = useMemo(() => {
+    if (segments.length === 0) return [];
+    const weights = segments.map((s) => Math.max(18, s.arabic.length) + 32);
+    const total = weights.reduce((acc, w) => acc + w, 0) || 1;
+    let acc = 0;
+    return segments.map((s, i) => {
+      const start = acc / total;
+      acc += weights[i];
+      const end = acc / total;
+      return { index: s.index, start, end };
+    });
+  }, [segments]);
 
   const displayUrduTitle = getZikrUrduTitle(id, title, urduTitle);
   const trackUrls = useMemo(() => tracks.map((t) => t.url), [tracks]);
@@ -462,11 +466,35 @@ export function DuaReaderPage() {
     }
   }
 
-  function playMp3Track(trackIndex: number) {
+  function playMp3Track(trackIndex: number, seekRatio?: number) {
     const track = tracks[trackIndex];
     if (!track) return;
 
-    if (audioRef.current && activeEngine === "mp3") {
+    if (audioRef.current && loadedTrackIdxRef.current === trackIndex) {
+      if (typeof seekRatio === "number") {
+        const applySeekAndPlay = () => {
+          const curAudio = audioRef.current;
+          if (!curAudio) return;
+          if (Number.isFinite(curAudio.duration) && curAudio.duration > 0) {
+            curAudio.currentTime = Math.min(
+              curAudio.duration - 0.1,
+              Math.max(0, seekRatio * curAudio.duration)
+            );
+          }
+          setAudioError(null);
+          curAudio.playbackRate = speedRef.current;
+          curAudio
+            .play()
+            .then(() => setIsPlaying(true))
+            .catch(() => {
+              setIsPlaying(false);
+              setAudioError("آڈیو چلانے میں مسئلہ ہوا، دوبارہ ▶ دبائیں۔");
+            });
+        };
+        applySeekAndPlay();
+        return;
+      }
+
       if (isPlaying) {
         audioRef.current.pause();
         setIsPlaying(false);
@@ -478,7 +506,7 @@ export function DuaReaderPage() {
           .then(() => setIsPlaying(true))
           .catch(() => {
             setIsPlaying(false);
-            setAudioError("آڈیو چلانے میں مسئلہ ہوا، دوبارہ Play دبائیں۔");
+            setAudioError("آڈیو چلانے میں مسئلہ ہوا، دوبارہ ▶ دبائیں۔");
           });
       }
       return;
@@ -486,9 +514,11 @@ export function DuaReaderPage() {
 
     stopAllAudio();
     const token = ++playTokenRef.current;
-    setActiveEngine("mp3");
+    loadedTrackIdxRef.current = trackIndex;
     setAudioError(null);
     setIsAudioLoading(true);
+
+    let pendingSeekRatio = typeof seekRatio === "number" ? seekRatio : null;
 
     const immediateSrc = getImmediateAudioSrc(track.url);
     const audio = new Audio(immediateSrc);
@@ -496,17 +526,75 @@ export function DuaReaderPage() {
     audio.playbackRate = speedRef.current;
     audioRef.current = audio;
 
+    const applyPendingSeek = () => {
+      if (
+        pendingSeekRatio !== null &&
+        Number.isFinite(audio.duration) &&
+        audio.duration > 0
+      ) {
+        audio.currentTime = Math.min(
+          audio.duration - 0.1,
+          Math.max(0, pendingSeekRatio * audio.duration)
+        );
+        pendingSeekRatio = null;
+      }
+    };
+
+    audio.onloadedmetadata = () => {
+      if (audioRef.current !== audio || playTokenRef.current !== token) return;
+      if (Number.isFinite(audio.duration) && audio.duration > 0) {
+        setAudioDuration(audio.duration);
+        applyPendingSeek();
+      }
+    };
+
     audio.onplaying = () => {
       if (audioRef.current !== audio || playTokenRef.current !== token) return;
+      applyPendingSeek();
       setIsAudioLoading(false);
       setIsPlaying(true);
+      if (Number.isFinite(audio.duration) && audio.duration > 0) {
+        setAudioDuration(audio.duration);
+      }
+      if (mp3Timeline.length > 0) {
+        setActiveSegmentIdx((prev) => prev ?? mp3Timeline[0].index);
+      }
       if (navigator.onLine) {
         warmAudioCache(track.url);
       }
     };
 
+    audio.ontimeupdate = () => {
+      if (audioRef.current !== audio || playTokenRef.current !== token) return;
+      setAudioCurrentTime(audio.currentTime);
+      if (
+        !Number.isFinite(audio.duration) ||
+        audio.duration <= 0 ||
+        mp3Timeline.length === 0
+      ) {
+        return;
+      }
+      setAudioDuration(audio.duration);
+      const leadIn = Math.min(4.5, audio.duration * 0.045);
+      const effectiveElapsed = Math.max(0, audio.currentTime - leadIn);
+      const effectiveDuration = Math.max(1, audio.duration - leadIn);
+      const ratio = Math.min(
+        0.9999,
+        Math.pow(effectiveElapsed / effectiveDuration, 1.06)
+      );
+      const matched =
+        mp3Timeline.find((entry) => ratio >= entry.start && ratio < entry.end) ??
+        mp3Timeline[mp3Timeline.length - 1];
+      if (matched) {
+        setActiveSegmentIdx((prev) =>
+          prev === matched.index ? prev : matched.index
+        );
+      }
+    };
+
     audio.oncanplay = () => {
       if (audioRef.current === audio && playTokenRef.current === token) {
+        applyPendingSeek();
         setIsAudioLoading(false);
       }
     };
@@ -514,6 +602,8 @@ export function DuaReaderPage() {
     audio.onended = () => {
       if (audioRef.current === audio && playTokenRef.current === token) {
         setIsPlaying(false);
+        setActiveSegmentIdx(null);
+        setAudioCurrentTime(0);
       }
     };
 
@@ -521,21 +611,18 @@ export function DuaReaderPage() {
       if (audioRef.current !== audio || playTokenRef.current !== token) return;
       setIsAudioLoading(false);
       setIsPlaying(false);
-      if (segments.length > 0 && navigator.onLine) {
-        playVoiceFromSegment(0, false);
-      } else {
-        setAudioError(
-          navigator.onLine
-            ? "MP3 آڈیو لوڈ نہیں ہو سکا۔ کسی عربی سطر پر ٹیپ کر کے آواز سنیں۔"
-            : "یہ MP3 آف لائن محفوظ نہیں ہے۔"
-        );
-      }
+      setAudioError(
+        navigator.onLine
+          ? "آڈیو لوڈ نہیں ہو سکا۔ دوبارہ ▶ دبائیں یا دوسرا قاری منتخب کریں۔"
+          : "یہ MP3 آڈیو آف لائن محفوظ نہیں ہے۔"
+      );
     };
 
     audio
       .play()
       .then(() => {
         if (audioRef.current === audio && playTokenRef.current === token) {
+          applyPendingSeek();
           setIsAudioLoading(false);
           setIsPlaying(true);
         }
@@ -544,251 +631,169 @@ export function DuaReaderPage() {
         if (audioRef.current !== audio || playTokenRef.current !== token) return;
         setIsAudioLoading(false);
         setIsPlaying(false);
-        if (segments.length > 0) {
-          playVoiceFromSegment(0, false);
-        } else {
-          setAudioError("آڈیو شروع کرنے کے لیے دوبارہ Play دبائیں۔");
-        }
+        setAudioError("آڈیو شروع کرنے کے لیے دوبارہ ▶ دبائیں۔");
       });
   }
 
-  function buildVoiceQueue(
+  const isProseOnly = (payload?.segments?.length ?? 0) === 0;
+  const hasProseUrdu = (payload?.urduProseLines?.length ?? 0) > 0;
+  const hasSegUrdu = (payload?.segments ?? []).some((s) => Boolean(s.urdu));
+
+  async function startMaleAiPlayback(
     startIndex: number,
-    arabicOnlyForTap: boolean
-  ): VoiceQueueItem[] {
-    const items: VoiceQueueItem[] = [];
-    const curLang = langRef.current;
+    overrideLang?: "ar" | "ur"
+  ) {
+    if (!payload) return;
+    const effectiveLang: "ar" | "ur" = isProseOnly
+      ? hasProseUrdu && (overrideLang ?? (lang === "en" ? "ar" : "ur")) === "ur"
+        ? "ur"
+        : "ar"
+      : overrideLang ?? aiVoiceLang;
 
-    if (segments.length === 0) {
-      const prose =
-        curLang === "en" && englishProseLines.length > 0
-          ? englishProseLines
-          : urduProseLines;
-      const proseTl: "en" | "ur" = curLang === "en" ? "en" : "ur";
-      for (let i = startIndex; i < prose.length; i++) {
-        for (const chunk of splitTtsChunks(prose[i])) {
-          items.push({ segIdx: i, tl: proseTl, text: chunk });
-        }
-      }
-      return items;
-    }
+    const queue: Array<{ idx: number; text: string; lang: "ar" | "ur" | "en" }> =
+      isProseOnly
+        ? (lang === "en" && payload.englishProseLines.length > 0
+            ? payload.englishProseLines.map((t, i) => ({
+                idx: i,
+                text: cleanForTts(t),
+                lang: "en" as const,
+              }))
+            : payload.urduProseLines.length > 0
+            ? payload.urduProseLines.map((t, i) => ({
+                idx: i,
+                text: cleanForTts(t),
+                lang: "ur" as const,
+              }))
+            : payload.englishProseLines.map((t, i) => ({
+                idx: i,
+                text: cleanForTts(t),
+                lang: "en" as const,
+              }))
+          ).filter((item) => Boolean(item.text))
+        : payload.segments
+            .map((s) => ({
+              idx: s.index,
+              text: cleanForTts(
+                effectiveLang === "ur" && s.urdu
+                  ? s.urdu
+                  : s.arabic || s.urdu || ""
+              ),
+              lang: (effectiveLang === "ur" && s.urdu ? "ur" : "ar") as "ar" | "ur",
+            }))
+            .filter((item) => Boolean(item.text));
 
-    for (let i = startIndex; i < segments.length; i++) {
-      const seg = segments[i];
-      for (const chunk of splitTtsChunks(seg.arabic)) {
-        items.push({ segIdx: seg.index, tl: "ar", text: chunk });
-      }
-      if (!arabicOnlyForTap) {
-        if (curLang === "en" && seg.english) {
-          for (const chunk of splitTtsChunks(seg.english)) {
-            items.push({ segIdx: seg.index, tl: "en", text: chunk });
-          }
-        } else if (curLang === "ur" && seg.urdu) {
-          for (const chunk of splitTtsChunks(seg.urdu)) {
-            items.push({ segIdx: seg.index, tl: "ur", text: chunk });
-          }
-        }
-      }
-    }
-
-    if (
-      !arabicOnlyForTap &&
-      curLang === "ur" &&
-      urduParagraphs.length > 0 &&
-      segments.filter((s) => Boolean(s.urdu)).length <= 1 &&
-      segments.length > 0
-    ) {
-      const lastIdx = segments[segments.length - 1].index;
-      for (const para of urduParagraphs) {
-        for (const chunk of splitTtsChunks(para)) {
-          items.push({ segIdx: lastIdx, tl: "ur", text: chunk });
-        }
-      }
-    }
-
-    return items;
-  }
-
-  function playVoiceQueueItem(pos: number, token: number) {
-    if (playTokenRef.current !== token) return;
-    const queue = voiceQueueRef.current;
-
-    if (pos < 0 || pos >= queue.length) {
-      if (audioRef.current) {
-        audioRef.current.onended = null;
-        audioRef.current.onerror = null;
-        audioRef.current.oncanplay = null;
-        audioRef.current.onplaying = null;
-        audioRef.current = null;
-      }
-      voiceQueueRef.current = [];
-      voicePosRef.current = 0;
-      setIsPlaying(false);
-      setIsAudioLoading(false);
-      setActiveSegmentIdx(null);
-      return;
-    }
-
-    const item = queue[pos];
-    voicePosRef.current = pos;
-    setActiveSegmentIdx(item.segIdx);
-    setAudioError(null);
-    setIsAudioLoading(true);
-
-    if (audioRef.current) {
-      audioRef.current.pause();
-      audioRef.current.onended = null;
-      audioRef.current.onerror = null;
-      audioRef.current.oncanplay = null;
-      audioRef.current.onplaying = null;
-    }
-
-    const ttsUrl = `/api/tts?tl=${item.tl}&q=${encodeURIComponent(item.text)}`;
-    const audio = new Audio(ttsUrl);
-    audio.preload = "auto";
-    audio.playbackRate = speedRef.current;
-    audioRef.current = audio;
-
-    audio.onplaying = () => {
-      if (audioRef.current !== audio || playTokenRef.current !== token) return;
-      setIsAudioLoading(false);
-      setIsPlaying(true);
-      // Warm only the next single clip after current playback starts
-      if (navigator.onLine && pos + 1 < queue.length) {
-        const nextItem = queue[pos + 1];
-        fetch(
-          `/api/tts?tl=${nextItem.tl}&q=${encodeURIComponent(nextItem.text)}`
-        ).catch(() => {});
-      }
-    };
-
-    audio.oncanplay = () => {
-      if (audioRef.current === audio && playTokenRef.current === token) {
-        setIsAudioLoading(false);
-      }
-    };
-
-    audio.onended = () => {
-      if (audioRef.current === audio && playTokenRef.current === token) {
-        playVoiceQueueItem(pos + 1, token);
-      }
-    };
-
-    const handleFallbackToSpeech = async () => {
-      if (playTokenRef.current !== token) return;
-      if (isSpeechSupported()) {
-        setIsAudioLoading(false);
-        setIsPlaying(true);
-        await speakSegmentText(
-          item.text,
-          item.tl,
-          speedRef.current,
-          () => playTokenRef.current !== token
-        );
-        if (playTokenRef.current === token) {
-          playVoiceQueueItem(pos + 1, token);
-        }
-      } else {
-        setIsAudioLoading(false);
-        setIsPlaying(false);
-        setAudioError(
-          navigator.onLine
-            ? "آواز چلانے میں مسئلہ ہوا۔ دوبارہ Play دبائیں۔"
-            : "آواز سننے کے لیے انٹرنیٹ سے منسلک ہوں۔"
-        );
-      }
-    };
-
-    audio.onerror = () => {
-      if (audioRef.current !== audio || playTokenRef.current !== token) return;
-      void handleFallbackToSpeech();
-    };
-
-    audio
-      .play()
-      .then(() => {
-        if (audioRef.current === audio && playTokenRef.current === token) {
-          setIsAudioLoading(false);
-          setIsPlaying(true);
-        }
-      })
-      .catch(() => {
-        if (audioRef.current !== audio || playTokenRef.current !== token) return;
-        void handleFallbackToSpeech();
-      });
-  }
-
-  function playVoiceFromSegment(startIndex: number, arabicOnlyForTap = false) {
-    if (segments.length === 0 && urduProseLines.length === 0) return;
+    if (queue.length === 0) return;
 
     stopAllAudio();
     const token = ++playTokenRef.current;
-    const queue = buildVoiceQueue(startIndex, arabicOnlyForTap);
-    if (queue.length === 0) return;
+    voiceLoopActiveRef.current = true;
+    pausedVoiceSegRef.current = null;
+    setIsPlaying(true);
+    setAudioError(null);
 
-    setActiveEngine("voice");
-    voiceQueueRef.current = queue;
-    voicePosRef.current = 0;
-    playVoiceQueueItem(0, token);
+    const startPos = Math.max(
+      0,
+      queue.findIndex((item) => item.idx >= startIndex)
+    );
+    const actualStartPos = startPos === -1 ? 0 : startPos;
+
+    for (let pos = actualStartPos; pos < queue.length; pos++) {
+      if (playTokenRef.current !== token) return;
+      const item = queue[pos];
+      setActiveSegmentIdx(item.idx);
+      pausedVoiceSegRef.current = item.idx;
+
+      const chunks = splitIntoTtsChunks(item.text, 220);
+      for (let c = 0; c < chunks.length; c++) {
+        if (playTokenRef.current !== token) return;
+        const nextChunkText =
+          c + 1 < chunks.length
+            ? { text: chunks[c + 1], lang: item.lang }
+            : pos + 1 < queue.length
+            ? {
+                text: splitIntoTtsChunks(queue[pos + 1].text, 220)[0] || "",
+                lang: queue[pos + 1].lang,
+              }
+            : undefined;
+
+        setIsAudioLoading(true);
+        await playMaleTtsSingleChunk(
+          chunks[c],
+          item.lang,
+          () => speedRef.current,
+          () => playTokenRef.current !== token,
+          (el) => {
+            if (playTokenRef.current === token) {
+              audioRef.current = el;
+              if (el) setIsAudioLoading(false);
+            }
+          },
+          nextChunkText && nextChunkText.text ? nextChunkText : undefined
+        );
+        setIsAudioLoading(false);
+      }
+    }
+
+    if (playTokenRef.current === token) {
+      voiceLoopActiveRef.current = false;
+      pausedVoiceSegRef.current = null;
+      setIsPlaying(false);
+      setActiveSegmentIdx(null);
+    }
   }
 
   function handleToggleMainPlay() {
-    if (audioRef.current) {
-      if (isPlaying) {
-        audioRef.current.pause();
-        setIsPlaying(false);
-      } else {
-        setAudioError(null);
-        audioRef.current.playbackRate = speedRef.current;
-        audioRef.current
-          .play()
-          .then(() => setIsPlaying(true))
-          .catch(() => {
-            if (activeEngine === "voice" && voiceQueueRef.current.length > 0) {
-              playVoiceQueueItem(voicePosRef.current, playTokenRef.current);
-            } else {
-              setIsPlaying(false);
-              setAudioError("آڈیو دوبارہ چلانے کے لیے Play دبائیں۔");
-            }
-          });
-      }
-      return;
-    }
-
-    if (tracks.length > 0 && activeEngine === "mp3") {
+    if (tracks.length > 0) {
       playMp3Track(selectedTrackIdx);
       return;
     }
 
-    playVoiceFromSegment(activeSegmentIdx ?? 0, false);
-  }
-
-  function handleSegmentPlayClick(idx: number, arabicOnlyForTap = false) {
-    if (
-      activeEngine === "voice" &&
-      activeSegmentIdx === idx &&
-      audioRef.current
-    ) {
-      handleToggleMainPlay();
+    if (isPlaying) {
+      const resumeAt = pausedVoiceSegRef.current ?? activeSegmentIdx ?? 0;
+      stopAllAudio();
+      pausedVoiceSegRef.current = resumeAt;
+      setActiveSegmentIdx(resumeAt);
       return;
     }
-    playVoiceFromSegment(idx, arabicOnlyForTap);
+
+    const startAt = pausedVoiceSegRef.current ?? activeSegmentIdx ?? 0;
+    startMaleAiPlayback(startAt);
+  }
+
+  function handleSegmentPlayClick(idx: number) {
+    if (tracks.length > 0) {
+      const entry = mp3Timeline.find((item) => item.index === idx);
+      const ratio = entry ? entry.start : 0;
+      setActiveSegmentIdx(idx);
+      playMp3Track(selectedTrackIdx, ratio);
+      return;
+    }
+
+    if (isPlaying && activeSegmentIdx === idx) {
+      stopAllAudio();
+      pausedVoiceSegRef.current = idx;
+      setActiveSegmentIdx(idx);
+      return;
+    }
+    startMaleAiPlayback(idx);
   }
 
   function handlePrevControl() {
-    if (activeEngine === "mp3" && audioRef.current) {
+    if (tracks.length > 0 && audioRef.current) {
       audioRef.current.currentTime = Math.max(
         0,
         audioRef.current.currentTime - 15
       );
       return;
     }
-    const target = Math.max(0, (activeSegmentIdx ?? 0) - 1);
-    playVoiceFromSegment(target, false);
+    if (tracks.length === 0) {
+      const cur = activeSegmentIdx ?? pausedVoiceSegRef.current ?? 0;
+      startMaleAiPlayback(Math.max(0, cur - 1));
+    }
   }
 
   function handleNextControl() {
-    if (activeEngine === "mp3" && audioRef.current) {
+    if (tracks.length > 0 && audioRef.current) {
       const dur = Number.isFinite(audioRef.current.duration)
         ? audioRef.current.duration
         : audioRef.current.currentTime + 15;
@@ -798,16 +803,15 @@ export function DuaReaderPage() {
       );
       return;
     }
-    const totalCount =
-      segments.length > 0 ? segments.length : urduProseLines.length;
-    const target = Math.min(totalCount - 1, (activeSegmentIdx ?? -1) + 1);
-    playVoiceFromSegment(target, false);
+    if (tracks.length === 0) {
+      const cur = activeSegmentIdx ?? pausedVoiceSegRef.current ?? 0;
+      startMaleAiPlayback(cur + 1);
+    }
   }
 
   function handleSelectTrack(idx: number) {
     setSelectedTrackIdx(idx);
     stopAllAudio();
-    setActiveEngine("mp3");
     playMp3Track(idx);
   }
 
@@ -819,7 +823,6 @@ export function DuaReaderPage() {
     setPlaybackSpeed(next);
   }
 
-  const isProseOnly = segments.length === 0;
   const urduSegCount = segments.filter((s) => Boolean(s.urdu)).length;
   const hasFullUrduPanel = urduParagraphs.length > 0 && urduSegCount <= 1;
   const hasUrdu =
@@ -831,12 +834,26 @@ export function DuaReaderPage() {
   const topBismillah = hasTopBismillah ? segments[0] : null;
   const bodySegments = hasTopBismillah ? segments.slice(1) : segments;
 
+  const fallbackUrduExplain =
+    id.startsWith("I")
+      ? `${displayUrduTitle} — باقیاتِ صالحات و مفاتیح الجنان کا معتبر وظیفہ و عمل۔ اس باب کی تفصیلی اردو شرح "مفاتیح الجنان و باقیاتِ صالحات — مکمل اردو شرح" کتاب میں بھی دستیاب ہے۔`
+      : id.startsWith("G") || id.startsWith("AE") || id.startsWith("AH") || id.startsWith("AL") || id.startsWith("AP") || id.startsWith("AG")
+      ? `${displayUrduTitle} — مستند شیعہ کتبِ ادعیہ و زیارات سے منقول زیارتِ معصومینؑ۔ باوضو ہو کر قبلہ رخ خلوصِ نیت کے ساتھ تلاوت کریں۔`
+      : null;
+
   const urduIntroSummary =
-    payload?.urduIntro || URDU_MERITS_SUMMARY[id] || null;
+    payload?.urduIntro || URDU_MERITS_SUMMARY[id] || fallbackUrduExplain;
   const visibleIntroText = lang === "en" ? merits : urduIntroSummary;
   const isIntroRtl = lang !== "en";
 
-  const isPausedState = !isPlaying && Boolean(audioRef.current);
+  const hasAnyVoiceLines =
+    tracks.length > 0 ||
+    segments.length > 0 ||
+    urduProseLines.length > 0 ||
+    englishProseLines.length > 0;
+  const isPausedState =
+    !isPlaying &&
+    (Boolean(audioRef.current) || pausedVoiceSegRef.current !== null);
 
   return (
     <div className="reader-container">
@@ -919,142 +936,136 @@ export function DuaReaderPage() {
                 )}
               </div>
 
-              <div className="audio-bar-compact">
-                <div className="audio-compact-main">
-                  <button
-                    type="button"
-                    className="audio-step-btn"
-                    aria-label={
-                      activeEngine === "mp3" ? "Rewind 15s" : "Previous Line"
-                    }
-                    disabled={
-                      activeEngine === "mp3"
-                        ? !audioRef.current
-                        : activeSegmentIdx === null || activeSegmentIdx <= 0
-                    }
-                    onClick={handlePrevControl}
-                  >
-                    ⏮
-                  </button>
-
-                  <button
-                    type="button"
-                    className="audio-play-pill"
-                    onClick={handleToggleMainPlay}
-                  >
-                    <span className="audio-play-arrow" aria-hidden="true">
-                      {isAudioLoading ? "⏳" : isPlaying ? "⏸" : "▶"}
-                    </span>
-                    <span>
-                      {isAudioLoading
-                        ? "لوڈ ہو رہا ہے…"
-                        : isPlaying
-                        ? "Pause"
-                        : isPausedState
-                        ? "Resume"
-                        : "Play"}
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    className="audio-step-btn"
-                    aria-label={
-                      activeEngine === "mp3" ? "Forward 15s" : "Next Line"
-                    }
-                    disabled={
-                      activeEngine === "mp3"
-                        ? !audioRef.current
-                        : activeSegmentIdx === null ||
-                          activeSegmentIdx >=
-                            (isProseOnly
-                              ? urduProseLines.length
-                              : segments.length) -
-                              1
-                    }
-                    onClick={handleNextControl}
-                  >
-                    ⏭
-                  </button>
-
-                  <button
-                    type="button"
-                    className="audio-speed-chip"
-                    onClick={cycleSpeed}
-                    title="Change Playback Speed"
-                  >
-                    {playbackSpeed}x
-                  </button>
-
-                  <button
-                    type="button"
-                    className={`audio-expand-arrow${
-                      audioExpanded ? " open" : ""
-                    }`}
-                    onClick={() => setAudioExpanded((v) => !v)}
-                    aria-expanded={audioExpanded}
-                    aria-label="Audio Options"
-                    title="More audio options"
-                  >
-                    ▾
-                  </button>
-                </div>
-
-                <p className="audio-compact-meta">
-                  {activeEngine === "mp3" && tracks[selectedTrackIdx]
-                    ? tracks[selectedTrackIdx].reciter ||
-                      tracks[selectedTrackIdx].label
-                    : activeSegmentIdx !== null
-                    ? `سطر ${activeSegmentIdx + 1}/${
-                        isProseOnly ? urduProseLines.length : segments.length
-                      }`
-                    : "سننے کے لیے ▶ یا کسی عربی سطر پر ٹیپ کریں"}
-                </p>
-
-                {audioExpanded && (
-                  <div className="audio-compact-drawer">
-                    <div
-                      className="audio-speed-row"
-                      role="group"
-                      aria-label="Playback Speed"
+              {tracks.length > 0 ? (
+                <div className="audio-bar-compact">
+                  <div className="audio-compact-main">
+                    <button
+                      type="button"
+                      className="audio-step-btn"
+                      aria-label="Rewind 15s"
+                      disabled={!audioRef.current}
+                      onClick={handlePrevControl}
                     >
-                      <span className="audio-speed-label">Speed:</span>
-                      {SPEED_OPTIONS.map((spd) => (
-                        <button
-                          key={spd}
-                          type="button"
-                          onClick={() => setPlaybackSpeed(spd)}
-                          className={`surah-nav-btn${
-                            playbackSpeed === spd ? " active-pill" : ""
-                          }`}
-                        >
-                          {spd}x
-                        </button>
-                      ))}
-                    </div>
+                      ⏮
+                    </button>
 
-                    <div className="audio-controls-row">
-                      {(isPlaying || audioRef.current) && (
-                        <button
-                          type="button"
-                          className="surah-nav-btn"
-                          onClick={stopAllAudio}
-                        >
-                          ⏹ ری سیٹ
-                        </button>
-                      )}
-                      {!isProseOnly && (
-                        <button
-                          type="button"
-                          className={`surah-nav-btn${
-                            verseByVerse ? " active-pill" : ""
-                          }`}
-                          onClick={() => setVerseByVerse((v) => !v)}
-                        >
-                          {verseByVerse ? "ملا کر پڑھیں" : "سطر بہ سطر"}
-                        </button>
-                      )}
-                      {tracks.length > 0 && (
+                    <button
+                      type="button"
+                      className="audio-play-pill"
+                      onClick={handleToggleMainPlay}
+                    >
+                      <span className="audio-play-arrow" aria-hidden="true">
+                        {isAudioLoading ? "⏳" : isPlaying ? "⏸" : "▶"}
+                      </span>
+                      <span>
+                        {isAudioLoading
+                          ? "لوڈ ہو رہا ہے…"
+                          : isPlaying
+                          ? "Pause"
+                          : isPausedState
+                          ? "Resume"
+                          : "Play"}
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      className="audio-step-btn"
+                      aria-label="Forward 15s"
+                      disabled={!audioRef.current}
+                      onClick={handleNextControl}
+                    >
+                      ⏭
+                    </button>
+
+                    <button
+                      type="button"
+                      className="audio-speed-chip"
+                      onClick={cycleSpeed}
+                      title="Change Playback Speed"
+                    >
+                      {playbackSpeed}x
+                    </button>
+
+                    <button
+                      type="button"
+                      className={`audio-expand-arrow${
+                        audioExpanded ? " open" : ""
+                      }`}
+                      onClick={() => setAudioExpanded((v) => !v)}
+                      aria-expanded={audioExpanded}
+                      aria-label="Audio Options"
+                      title="More audio options"
+                    >
+                      ▾
+                    </button>
+                  </div>
+
+                  <p className="audio-compact-meta">
+                    {audioDuration > 0
+                      ? `${formatAudioTime(audioCurrentTime)} / ${formatAudioTime(audioDuration)}${
+                          activeSegmentIdx !== null && segments.length > 0
+                            ? ` · سطر ${activeSegmentIdx + 1}/${segments.length}`
+                            : ""
+                        }${
+                          tracks[selectedTrackIdx]
+                            ? ` · ${
+                                tracks[selectedTrackIdx].reciter ||
+                                tracks[selectedTrackIdx].label
+                              }`
+                            : ""
+                        }`
+                      : tracks[selectedTrackIdx]
+                      ? `${
+                          tracks[selectedTrackIdx].reciter ||
+                          tracks[selectedTrackIdx].label
+                        } · سننے کے لیے ▶ یا کسی سطر پر ٹیپ کریں`
+                      : "سننے کے لیے ▶ دبائیں"}
+                  </p>
+
+                  {audioExpanded && (
+                    <div className="audio-compact-drawer">
+                      <div
+                        className="audio-speed-row"
+                        role="group"
+                        aria-label="Playback Speed"
+                      >
+                        <span className="audio-speed-label">Speed:</span>
+                        {SPEED_OPTIONS.map((spd) => (
+                          <button
+                            key={spd}
+                            type="button"
+                            onClick={() => setPlaybackSpeed(spd)}
+                            className={`surah-nav-btn${
+                              playbackSpeed === spd ? " active-pill" : ""
+                            }`}
+                          >
+                            {spd}x
+                          </button>
+                        ))}
+                      </div>
+
+                      <div className="audio-controls-row">
+                        {(isPlaying || audioRef.current) && (
+                          <button
+                            type="button"
+                            className="surah-nav-btn"
+                            onClick={stopAllAudio}
+                          >
+                            ⏹ ری سیٹ
+                          </button>
+                        )}
+                        {!isProseOnly && (
+                          <button
+                            type="button"
+                            className={`surah-nav-btn${
+                              verseByVerse ? " active-pill" : ""
+                            }`}
+                            onClick={() => setVerseByVerse((v) => !v)}
+                          >
+                            {verseByVerse ? "ملا کر پڑھیں" : "سطر بہ سطر"}
+                          </button>
+                        )}
                         <button
                           type="button"
                           className={`surah-nav-btn${
@@ -1074,32 +1085,187 @@ export function DuaReaderPage() {
                             ? "آف لائن محفوظ ✓"
                             : "آف لائن محفوظ کریں"}
                         </button>
+                      </div>
+
+                      {tracks.length > 1 && (
+                        <div className="reciter-pills">
+                          {tracks.map((t, idx) => (
+                            <button
+                              key={t.url}
+                              type="button"
+                              onClick={() => handleSelectTrack(idx)}
+                              className={`surah-nav-btn${
+                                selectedTrackIdx === idx ? " active-pill" : ""
+                              }`}
+                            >
+                              {t.reciter || t.label}
+                            </button>
+                          ))}
+                        </div>
                       )}
                     </div>
+                  )}
 
-                    {tracks.length > 1 && (
-                      <div className="reciter-pills">
-                        {tracks.map((t, idx) => (
+                  {audioError && <p className="audio-error-text">{audioError}</p>}
+                </div>
+              ) : hasAnyVoiceLines ? (
+                <div className="audio-bar-compact">
+                  <div className="audio-compact-main">
+                    <button
+                      type="button"
+                      className="audio-step-btn"
+                      aria-label="Previous Line"
+                      disabled={activeSegmentIdx === null || activeSegmentIdx <= 0}
+                      onClick={handlePrevControl}
+                    >
+                      ⏮
+                    </button>
+
+                    <button
+                      type="button"
+                      className="audio-play-pill"
+                      onClick={handleToggleMainPlay}
+                    >
+                      <span className="audio-play-arrow" aria-hidden="true">
+                        {isAudioLoading ? "⏳" : isPlaying ? "⏸" : "▶"}
+                      </span>
+                      <span>
+                        {isAudioLoading
+                          ? "لوڈ ہو رہا ہے…"
+                          : isPlaying
+                          ? "Pause"
+                          : isPausedState
+                          ? "Resume"
+                          : "Play"}
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      className="audio-step-btn"
+                      aria-label="Next Line"
+                      onClick={handleNextControl}
+                    >
+                      ⏭
+                    </button>
+
+                    <button
+                      type="button"
+                      className="audio-speed-chip"
+                      onClick={cycleSpeed}
+                      title="Change Playback Speed"
+                    >
+                      {playbackSpeed}x
+                    </button>
+
+                    <button
+                      type="button"
+                      className={`audio-expand-arrow${
+                        audioExpanded ? " open" : ""
+                      }`}
+                      onClick={() => setAudioExpanded((v) => !v)}
+                      aria-expanded={audioExpanded}
+                      aria-label="Audio Options"
+                      title="More audio options"
+                    >
+                      ▾
+                    </button>
+                  </div>
+
+                  <p className="audio-compact-meta" dir="rtl">
+                    {activeSegmentIdx !== null && segments.length > 0
+                      ? `مردانہ AI آواز · سطر ${activeSegmentIdx + 1}/${segments.length}`
+                      : "مردانہ AI آواز · سننے کے لیے ▶ یا کسی سطر پر ٹیپ کریں"}
+                  </p>
+
+                  {audioExpanded && (
+                    <div className="audio-compact-drawer">
+                      <div
+                        className="audio-speed-row"
+                        role="group"
+                        aria-label="Playback Speed"
+                      >
+                        <span className="audio-speed-label">Speed:</span>
+                        {SPEED_OPTIONS.map((spd) => (
                           <button
-                            key={t.url}
+                            key={spd}
                             type="button"
-                            onClick={() => handleSelectTrack(idx)}
+                            onClick={() => setPlaybackSpeed(spd)}
                             className={`surah-nav-btn${
-                              selectedTrackIdx === idx && activeEngine === "mp3"
-                                ? " active-pill"
-                                : ""
+                              playbackSpeed === spd ? " active-pill" : ""
                             }`}
                           >
-                            {t.reciter || t.label}
+                            {spd}x
                           </button>
                         ))}
                       </div>
-                    )}
-                  </div>
-                )}
 
-                {audioError && <p className="audio-error-text">{audioError}</p>}
-              </div>
+                      <div className="audio-controls-row">
+                        {(isPlaying || isPausedState) && (
+                          <button
+                            type="button"
+                            className="surah-nav-btn"
+                            onClick={stopAllAudio}
+                          >
+                            ⏹ ری سیٹ
+                          </button>
+                        )}
+                        {!isProseOnly && hasSegUrdu && (
+                          <>
+                            <button
+                              type="button"
+                              className={`surah-nav-btn${
+                                aiVoiceLang === "ar" ? " active-pill" : ""
+                              }`}
+                              onClick={() => {
+                                setAiVoiceLang("ar");
+                                if (isPlaying) {
+                                  startMaleAiPlayback(
+                                    activeSegmentIdx ?? 0,
+                                    "ar"
+                                  );
+                                }
+                              }}
+                            >
+                              عربی آواز
+                            </button>
+                            <button
+                              type="button"
+                              className={`surah-nav-btn${
+                                aiVoiceLang === "ur" ? " active-pill" : ""
+                              }`}
+                              onClick={() => {
+                                setAiVoiceLang("ur");
+                                if (isPlaying) {
+                                  startMaleAiPlayback(
+                                    activeSegmentIdx ?? 0,
+                                    "ur"
+                                  );
+                                }
+                              }}
+                            >
+                              اردو ترجمہ آواز
+                            </button>
+                          </>
+                        )}
+                        {!isProseOnly && (
+                          <button
+                            type="button"
+                            className={`surah-nav-btn${
+                              verseByVerse ? " active-pill" : ""
+                            }`}
+                            onClick={() => setVerseByVerse((v) => !v)}
+                          >
+                            {verseByVerse ? "ملا کر پڑھیں" : "سطر بہ سطر"}
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {audioError && <p className="audio-error-text">{audioError}</p>}
+                </div>
+              ) : null}
 
               {visibleIntroText && (
                 <button
@@ -1157,12 +1323,7 @@ export function DuaReaderPage() {
                         lang !== "en" && urduProseLines.length > 0
                           ? " rtl"
                           : ""
-                      }${
-                        activeEngine === "voice" && activeSegmentIdx === i
-                          ? " active"
-                          : ""
                       }`}
-                      onClick={() => handleSegmentPlayClick(i, false)}
                     >
                       {line}
                     </p>
@@ -1200,10 +1361,7 @@ export function DuaReaderPage() {
                         segmentRefs.current[topBismillah.index] = el;
                       }}
                       className={`bismillah-card${
-                        activeEngine === "voice" &&
-                        activeSegmentIdx === topBismillah.index
-                          ? " active"
-                          : ""
+                        activeSegmentIdx === topBismillah.index ? " active" : ""
                       }`}
                     >
                       <p
@@ -1213,12 +1371,12 @@ export function DuaReaderPage() {
                         role="button"
                         tabIndex={0}
                         onClick={() =>
-                          handleSegmentPlayClick(topBismillah.index, false)
+                          handleSegmentPlayClick(topBismillah.index)
                         }
                         onKeyDown={(e) => {
                           if (e.key === "Enter" || e.key === " ") {
                             e.preventDefault();
-                            handleSegmentPlayClick(topBismillah.index, false);
+                            handleSegmentPlayClick(topBismillah.index);
                           }
                         }}
                       >
@@ -1253,9 +1411,7 @@ export function DuaReaderPage() {
                     <>
                       <div className="mushaf-flow" dir="rtl" lang="ar">
                         {bodySegments.map((seg, i) => {
-                          const isActive =
-                            activeEngine === "voice" &&
-                            activeSegmentIdx === seg.index;
+                          const isActive = activeSegmentIdx === seg.index;
                           return (
                             <span
                               key={seg.index}
@@ -1270,16 +1426,14 @@ export function DuaReaderPage() {
                                 className="mushaf-ayah-text"
                                 role="button"
                                 tabIndex={0}
-                                onClick={() =>
-                                  handleSegmentPlayClick(seg.index, false)
-                                }
+                                onClick={() => handleSegmentPlayClick(seg.index)}
                                 onKeyDown={(e) => {
                                   if (e.key === "Enter" || e.key === " ") {
                                     e.preventDefault();
-                                    handleSegmentPlayClick(seg.index, false);
+                                    handleSegmentPlayClick(seg.index);
                                   }
                                 }}
-                                title="سننے کے لیے ٹیپ کریں"
+                                title="یہاں سے تلاوت سننے کے لیے ٹیپ کریں"
                               >
                                 {seg.arabic}
                               </span>
@@ -1298,14 +1452,11 @@ export function DuaReaderPage() {
                               <span
                                 key={seg.index}
                                 className={`mushaf-trans-inline${
-                                  activeEngine === "voice" &&
                                   activeSegmentIdx === seg.index
                                     ? " active"
                                     : ""
                                 }`}
-                                onClick={() =>
-                                  handleSegmentPlayClick(seg.index, false)
-                                }
+                                onClick={() => handleSegmentPlayClick(seg.index)}
                               >
                                 {seg.transliteration}{" "}
                               </span>
@@ -1321,14 +1472,9 @@ export function DuaReaderPage() {
                               <span
                                 key={seg.index}
                                 className={`mushaf-trans-inline${
-                                  activeEngine === "voice" &&
-                                  activeSegmentIdx === seg.index
-                                    ? " active"
-                                    : ""
+                                  activeSegmentIdx === seg.index ? " active" : ""
                                 }`}
-                                onClick={() =>
-                                  handleSegmentPlayClick(seg.index, false)
-                                }
+                                onClick={() => handleSegmentPlayClick(seg.index)}
                               >
                                 <span className="mushaf-trans-num">
                                   ({i + 1})
@@ -1351,14 +1497,9 @@ export function DuaReaderPage() {
                               <span
                                 key={seg.index}
                                 className={`mushaf-trans-inline${
-                                  activeEngine === "voice" &&
-                                  activeSegmentIdx === seg.index
-                                    ? " active"
-                                    : ""
+                                  activeSegmentIdx === seg.index ? " active" : ""
                                 }`}
-                                onClick={() =>
-                                  handleSegmentPlayClick(seg.index, false)
-                                }
+                                onClick={() => handleSegmentPlayClick(seg.index)}
                               >
                                 <span className="mushaf-trans-num">
                                   ({i + 1})
@@ -1372,9 +1513,7 @@ export function DuaReaderPage() {
                     </>
                   ) : (
                     bodySegments.map((seg) => {
-                      const isActive =
-                        activeEngine === "voice" &&
-                        activeSegmentIdx === seg.index;
+                      const isActive = activeSegmentIdx === seg.index;
                       return (
                         <article
                           key={seg.index}
@@ -1393,16 +1532,14 @@ export function DuaReaderPage() {
                               lang="ar"
                               role="button"
                               tabIndex={0}
-                              onClick={() =>
-                                handleSegmentPlayClick(seg.index, true)
-                              }
+                              onClick={() => handleSegmentPlayClick(seg.index)}
                               onKeyDown={(e) => {
                                 if (e.key === "Enter" || e.key === " ") {
                                   e.preventDefault();
-                                  handleSegmentPlayClick(seg.index, true);
+                                  handleSegmentPlayClick(seg.index);
                                 }
                               }}
-                              title="عربی آواز سننے کے لیے ٹیپ کریں"
+                              title="یہاں سے تلاوت سننے کے لیے ٹیپ کریں"
                             >
                               {seg.arabic}
                             </span>
@@ -1412,13 +1549,11 @@ export function DuaReaderPage() {
                                 className={`verse-play-btn${
                                   isActive && isPlaying ? " playing" : ""
                                 }`}
-                                onClick={() =>
-                                  handleSegmentPlayClick(seg.index, false)
-                                }
+                                onClick={() => handleSegmentPlayClick(seg.index)}
                                 aria-label={
                                   isActive && isPlaying
                                     ? "Pause line"
-                                    : "Play line"
+                                    : "Play from line"
                                 }
                               >
                                 {isActive && isPlaying ? "⏸" : "▶"}
